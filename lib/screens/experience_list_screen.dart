@@ -4,8 +4,10 @@ import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/screens/experience_detail_screen.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/widgets/experience_parts.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
@@ -70,6 +72,8 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
   }
 
   Future<void> _openForm() async {
+    // Hanya superuser yang boleh menambah (tamu diarahkan ke Login).
+    if (!await ensureSuperuser(context) || !mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -130,10 +134,12 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
       ),
       drawer: const LeftDrawer(selected: DrawerDestination.experienceList),
       bottomNavigationBar: const OceanBottomBar(portfolioSelected: true),
-      floatingActionButton: PortfolioAddPill(
-        buttonKey: const Key('addExperienceButton'),
-        onPressed: _openForm,
-      ),
+      floatingActionButton: context.watch<AuthState>().showWriteActions
+          ? PortfolioAddPill(
+              buttonKey: const Key('addExperienceButton'),
+              onPressed: _openForm,
+            )
+          : null,
       body: OceanBackground(
         child: Center(
           child: ConstrainedBox(
@@ -208,7 +214,7 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
                                   ? 'Belum ada pengalaman.'
                                   : 'Pengalaman tidak ditemukan.',
                               hint: all.isEmpty
-                                  ? 'Tekan Tambah untuk menambahkannya.'
+                                  ? 'Superuser dapat menambahkannya lewat tombol Tambah.'
                                   : 'Coba kata kunci atau filter lain.',
                             )
                           : RefreshIndicator(

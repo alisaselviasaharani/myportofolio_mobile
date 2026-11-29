@@ -4,6 +4,9 @@ import 'package:myportofolio_mobile/data/portfolio_store.dart';
 import 'package:myportofolio_mobile/models/education.dart';
 import 'package:myportofolio_mobile/screens/education_detail_screen.dart';
 import 'package:myportofolio_mobile/screens/favorite_screen.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:provider/provider.dart';
 
 final Education _ui = Education(
   institution: 'Universitas Indonesia',
@@ -20,7 +23,18 @@ Future<void> _pump(WidgetTester tester, Widget home) async {
   tester.view.physicalSize = const Size(800, 2000);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(home: home));
+  // Layar detail membaca AuthState (tombol edit/hapus hanya untuk superuser),
+  // jadi provider-nya harus ada seperti di aplikasi (lihat main.dart).
+  final api = ApiClient(baseUrl: 'http://test');
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: [
+        Provider.value(value: api),
+        ChangeNotifierProvider(create: (_) => AuthState(api)),
+      ],
+      child: MaterialApp(home: home),
+    ),
+  );
 }
 
 void main() {

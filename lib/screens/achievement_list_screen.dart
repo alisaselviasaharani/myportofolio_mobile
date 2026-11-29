@@ -4,8 +4,10 @@ import 'package:myportofolio_mobile/models/achievement.dart';
 import 'package:myportofolio_mobile/screens/achievement_detail_screen.dart';
 import 'package:myportofolio_mobile/screens/achievement_form.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/widgets/achievement_parts.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
@@ -68,6 +70,8 @@ class _AchievementListScreenState extends State<AchievementListScreen> {
   }
 
   Future<void> _openForm() async {
+    // Hanya superuser yang boleh menambah (tamu diarahkan ke Login).
+    if (!await ensureSuperuser(context) || !mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -120,10 +124,12 @@ class _AchievementListScreenState extends State<AchievementListScreen> {
       ),
       drawer: const LeftDrawer(selected: DrawerDestination.certificationList),
       bottomNavigationBar: const OceanBottomBar(portfolioSelected: true),
-      floatingActionButton: PortfolioAddPill(
-        buttonKey: const Key('addAchievementButton'),
-        onPressed: _openForm,
-      ),
+      floatingActionButton: context.watch<AuthState>().showWriteActions
+          ? PortfolioAddPill(
+              buttonKey: const Key('addAchievementButton'),
+              onPressed: _openForm,
+            )
+          : null,
       body: OceanBackground(
         child: Center(
           child: ConstrainedBox(

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/data/portfolio_store.dart';
 import 'package:myportofolio_mobile/models/education.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/utils/institution_assets.dart';
 import 'package:myportofolio_mobile/utils/snackbar.dart';
@@ -12,6 +13,7 @@ import 'package:myportofolio_mobile/widgets/delete_flow.dart';
 import 'package:myportofolio_mobile/widgets/education_parts.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
+import 'package:provider/provider.dart';
 
 /// Halaman "Detail Pendidikan" sesuai mockup: foto kampus dengan tombol
 /// edit dan bagikan, lencana logo, tabel info (Jenjang, Program Studi,
@@ -203,6 +205,8 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final photo = institutionPhotoAsset(institution);
+    // Edit dan hapus hanya untuk superuser (tamu masih melihatnya dan diminta login).
+    final showWrite = context.watch<AuthState>().showWriteActions;
     final placeholder = DecoratedBox(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -252,19 +256,22 @@ class _Hero extends StatelessWidget {
                       : 'Tambah ke favorit',
                   onTap: onFavorite,
                 ),
-                const SizedBox(width: 8),
-                _RoundAction(
-                  icon: Icons.edit_outlined,
-                  tooltip: 'Edit pendidikan',
-                  onTap: onEdit,
-                ),
-                const SizedBox(width: 8),
-                _RoundAction(
-                  key: const Key('deleteButton'),
-                  icon: Icons.delete_outline,
-                  tooltip: 'Hapus pendidikan',
-                  onTap: onDelete,
-                ),
+                if (showWrite) ...[
+                  const SizedBox(width: 8),
+                  _RoundAction(
+                    key: const Key('editButton'),
+                    icon: Icons.edit_outlined,
+                    tooltip: 'Edit pendidikan',
+                    onTap: onEdit,
+                  ),
+                  const SizedBox(width: 8),
+                  _RoundAction(
+                    key: const Key('deleteButton'),
+                    icon: Icons.delete_outline,
+                    tooltip: 'Hapus pendidikan',
+                    onTap: onDelete,
+                  ),
+                ],
                 const SizedBox(width: 8),
                 _RoundAction(
                   icon: Icons.ios_share,

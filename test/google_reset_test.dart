@@ -71,6 +71,13 @@ void main() {
         tester,
         LoginScreen(googleIdTokenProvider: () async => 'idtok'),
         server: MockClient((request) async {
+          // Setelah token didapat, AuthState memuat peran dari /auth/me/.
+          if (request.url.path == '/api/v1/auth/me/') {
+            return http.Response(
+              '{"username":"alisa","email":"a@b.c","full_name":"Alisa"}',
+              200,
+            );
+          }
           expect(request.url.path, '/api/v1/auth/google/');
           expect(jsonDecode(request.body), {'id_token': 'idtok'});
           return http.Response('{"token":"gtok"}', 200);

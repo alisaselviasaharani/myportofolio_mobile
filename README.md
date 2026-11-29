@@ -266,7 +266,7 @@ Dalam Tugas 8, saya menggunakan Claude sebagai alat bantu untuk memahami dan men
 
 Link log chat AI: https://claude.ai/share/680c0840-af01-4534-9371-666993665b07
 
-### Assignment 9
+### Tugas 9
 
 1. **Kenapa pakai `@JsonSerializable(fieldRename: FieldRename.snake)` dan `@JsonKey(includeToJson: false)`, bukan `Map<String, dynamic>` mentah?**
 
@@ -296,4 +296,10 @@ Link log chat AI: https://claude.ai/share/680c0840-af01-4534-9371-666993665b07
 
 ## AI Disclosure
 
-**Alat:** Claude (Anthropic) lewat claude.ai.
+Dalam Assignment 9, saya menggunakan Claude sebagai alat bantu untuk memahami dan mengimplementasikan konsep Flutter Backend Integration, Authentication, dan CI/CD. Claude membantu saya memahami penggunaan `@JsonSerializable` dan `@JsonKey` untuk proses serialisasi dan deserialisasi data JSON, integrasi aplikasi Flutter dengan backend Django REST Framework menggunakan `ApiClient`, serta pengelolaan request asynchronous menggunakan `FutureBuilder`.
+
+Claude juga digunakan untuk membantu memahami mekanisme autentikasi menggunakan `SessionAuthentication` dan `TokenAuthentication`, pengelolaan token melalui `AuthState` dan `SharedPreferences`, serta penanganan berbagai respons API seperti HTTP 400, 401, dan 500. Selain itu, Claude membantu proses debugging, memperbaiki kode, menyusun dan mengevaluasi widget test, serta memahami konfigurasi GitHub Actions menggunakan `very_good_workflows` untuk menjalankan proses build, analisis kode, pengujian otomatis, dan pembuatan APK release.
+
+Meskipun menggunakan AI sebagai alat bantu, saya tetap mempelajari, memeriksa, menyesuaikan, dan menguji setiap kode atau saran yang diberikan. Saya juga menjalankan sendiri `dart format`, `flutter analyze`, `flutter test`, serta memeriksa hasil build APK dan CI/CD untuk memastikan implementasi sesuai dengan kebutuhan Assignment 9 dan pemahaman saya.
+
+**Link log chat AI:** [Masukkan tautan percakapan Claude untuk Assignment 9]

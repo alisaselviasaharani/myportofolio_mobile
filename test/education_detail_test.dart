@@ -37,7 +37,11 @@ Future<void> _pumpDetail(WidgetTester tester, Education education) async {
       providers: [
         Provider.value(value: client),
         ChangeNotifierProvider(
-          create: (_) => AuthState(client, initialToken: 'tok'),
+          create: (_) => AuthState(
+            client,
+            initialToken: 'tok',
+            initialIsSuperuser: true,
+          ),
         ),
       ],
       child: MaterialApp(home: EducationDetailScreen(education: education)),

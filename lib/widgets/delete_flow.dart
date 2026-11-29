@@ -7,7 +7,7 @@ import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:provider/provider.dart';
 
 /// Alur hapus yang dipakai semua halaman detail: dialog konfirmasi, pastikan
-/// login, lalu panggil [request] (permintaan DELETE ke Django).
+/// login sebagai superuser, lalu panggil [request] (permintaan DELETE ke Django).
 ///
 /// Mengembalikan `true` jika data berhasil dihapus. Jika gagal, pesan
 /// kesalahan ditampilkan dan hasilnya `false`; token yang kedaluwarsa (401)
@@ -41,8 +41,8 @@ Future<bool> confirmAndDelete(
   );
   if (confirmed != true || !context.mounted) return false;
 
-  // Pastikan sudah login (membuka LoginScreen jika belum).
-  final loggedIn = await ensureLoggedIn(context);
+  // Hanya superuser yang boleh menghapus (membuka LoginScreen jika belum login).
+  final loggedIn = await ensureSuperuser(context);
   if (!loggedIn || !context.mounted) return false;
 
   final auth = context.read<AuthState>();
@@ -64,6 +64,8 @@ Future<bool> confirmAndDelete(
       if (!context.mounted) return false;
       showInfoSnackBar(context, 'Sesi berakhir. Silakan login kembali.');
       await ensureLoggedIn(context);
+    } else if (e.statusCode == 403) {
+      showInfoSnackBar(context, superuserOnlyMessage);
     } else if (e.statusCode == 404) {
       showInfoSnackBar(context, 'Data tidak ditemukan di server.');
     } else {

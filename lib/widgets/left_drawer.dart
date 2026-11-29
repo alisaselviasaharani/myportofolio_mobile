@@ -51,10 +51,11 @@ class LeftDrawer extends StatelessWidget {
     );
   }
 
-  /// Add Experience dilindungi login: jika belum login, buka LoginScreen dulu.
+  /// Halaman Add ... hanya untuk superuser: jika belum login buka LoginScreen
+  /// dulu, dan akun login biasa ditolak dengan SnackBar.
   Future<void> _goProtected(BuildContext context, Widget page) async {
-    final loggedIn = await ensureLoggedIn(context);
-    if (!loggedIn || !context.mounted) return;
+    final allowed = await ensureSuperuser(context);
+    if (!allowed || !context.mounted) return;
     _go(context, page);
   }
 
@@ -73,7 +74,10 @@ class LeftDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Dibaca reaktif: tile Login/Logout berganti saat state login berubah.
-    final isLoggedIn = context.watch<AuthState>().isLoggedIn;
+    final auth = context.watch<AuthState>();
+    final isLoggedIn = auth.isLoggedIn;
+    // Tile Add ... hanya untuk superuser (tamu masih melihatnya dan diminta login).
+    final showWrite = auth.showWriteActions;
     return Drawer(
       backgroundColor: const Color(0xFFE6F6FC),
       width: 310,
@@ -92,12 +96,14 @@ class LeftDrawer extends StatelessWidget {
                   selected: selected == DrawerDestination.home,
                   onTap: () => _go(context, MyHomePage()),
                 ),
-                _DrawerTile(
-                  icon: Icons.school_outlined,
-                  title: 'Add Education',
-                  selected: selected == DrawerDestination.education,
-                  onTap: () => _go(context, const EducationFormPage()),
-                ),
+                if (showWrite)
+                  _DrawerTile(
+                    icon: Icons.school_outlined,
+                    title: 'Add Education',
+                    selected: selected == DrawerDestination.education,
+                    onTap: () =>
+                        _goProtected(context, const EducationFormPage()),
+                  ),
                 _DrawerTile(
                   icon: Icons.history_edu_outlined,
                   title: 'My Education',
@@ -116,19 +122,22 @@ class LeftDrawer extends StatelessWidget {
                   selected: selected == DrawerDestination.certificationList,
                   onTap: () => _go(context, const AchievementListScreen()),
                 ),
-                _DrawerTile(
-                  icon: Icons.work_outline,
-                  title: 'Add Experience',
-                  selected: selected == DrawerDestination.experience,
-                  onTap: () =>
-                      _goProtected(context, const ExperienceFormPage()),
-                ),
-                _DrawerTile(
-                  icon: Icons.workspace_premium_outlined,
-                  title: 'Add Certification',
-                  selected: selected == DrawerDestination.certification,
-                  onTap: () => _go(context, const AchievementFormPage()),
-                ),
+                if (showWrite)
+                  _DrawerTile(
+                    icon: Icons.work_outline,
+                    title: 'Add Experience',
+                    selected: selected == DrawerDestination.experience,
+                    onTap: () =>
+                        _goProtected(context, const ExperienceFormPage()),
+                  ),
+                if (showWrite)
+                  _DrawerTile(
+                    icon: Icons.workspace_premium_outlined,
+                    title: 'Add Certification',
+                    selected: selected == DrawerDestination.certification,
+                    onTap: () =>
+                        _goProtected(context, const AchievementFormPage()),
+                  ),
                 _DrawerTile(
                   icon: Icons.psychology_outlined,
                   title: 'My Skills',

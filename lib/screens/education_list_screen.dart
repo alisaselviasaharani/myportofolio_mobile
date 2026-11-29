@@ -4,9 +4,11 @@ import 'package:myportofolio_mobile/models/education.dart';
 import 'package:myportofolio_mobile/screens/education_detail_screen.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/utils/snackbar.dart';
 import 'package:myportofolio_mobile/widgets/education_parts.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
@@ -109,6 +111,8 @@ class _EducationListScreenState extends State<EducationListScreen> {
   }
 
   Future<void> _openForm() async {
+    // Hanya superuser yang boleh menambah (tamu diarahkan ke Login).
+    if (!await ensureSuperuser(context) || !mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -142,7 +146,9 @@ class _EducationListScreenState extends State<EducationListScreen> {
       ),
       drawer: const LeftDrawer(selected: DrawerDestination.educationList),
       bottomNavigationBar: const OceanBottomBar(portfolioSelected: true),
-      floatingActionButton: _AddPill(onPressed: _openForm),
+      floatingActionButton: context.watch<AuthState>().showWriteActions
+          ? _AddPill(onPressed: _openForm)
+          : null,
       body: OceanBackground(
         child: Center(
           child: ConstrainedBox(
