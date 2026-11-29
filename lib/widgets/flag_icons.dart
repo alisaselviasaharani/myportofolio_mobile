@@ -14,8 +14,15 @@ class IndonesiaFlag extends StatelessWidget {
       size: size,
       child: const Column(
         children: [
-          Expanded(child: ColoredBox(color: Color(0xFFE53935), child: SizedBox.expand())),
-          Expanded(child: ColoredBox(color: Colors.white, child: SizedBox.expand())),
+          Expanded(
+            child: ColoredBox(
+              color: Color(0xFFE53935),
+              child: SizedBox.expand(),
+            ),
+          ),
+          Expanded(
+            child: ColoredBox(color: Colors.white, child: SizedBox.expand()),
+          ),
         ],
       ),
     );

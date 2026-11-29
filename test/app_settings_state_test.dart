@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myportofolio_mobile/services/app_settings.dart';
 import 'package:myportofolio_mobile/services/notification_state.dart';
@@ -66,10 +65,10 @@ void main() {
       state.add('Pertama', 'Isi pertama');
       state.add('Kedua', 'Isi kedua');
 
-      expect(
-        state.items.map((item) => item.title).toList(),
-        ['Kedua', 'Pertama'],
-      );
+      expect(state.items.map((item) => item.title).toList(), [
+        'Kedua',
+        'Pertama',
+      ]);
 
       expect(state.unreadCount, 2);
     });
@@ -83,15 +82,11 @@ void main() {
     });
 
     test('tidak menambahkan notifikasi ketika dimatikan', () {
-      final settings = AppSettings()
-        ..setNotificationsEnabled(false);
+      final settings = AppSettings()..setNotificationsEnabled(false);
 
       final state = NotificationState(settings);
 
-      expect(
-        state.add('Judul', 'Isi'),
-        isFalse,
-      );
+      expect(state.add('Judul', 'Isi'), isFalse);
 
       expect(state.isEmpty, isTrue);
     });
@@ -119,10 +114,7 @@ void main() {
       state.markAllRead();
 
       expect(state.unreadCount, 0);
-      expect(
-        state.items.every((item) => item.read),
-        isTrue,
-      );
+      expect(state.items.every((item) => item.read), isTrue);
     });
 
     test('remove menghapus notifikasi berdasarkan ID', () {
@@ -157,10 +149,7 @@ void main() {
       state.add('A', 'Isi A');
       state.add('B', 'Isi B');
 
-      expect(
-        state.items[0].id,
-        isNot(state.items[1].id),
-      );
+      expect(state.items[0].id, isNot(state.items[1].id));
     });
   });
 }

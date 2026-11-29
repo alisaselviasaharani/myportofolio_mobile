@@ -99,7 +99,9 @@ class _ContactPageState extends State<ContactPage> {
     if (!opened) {
       // Tidak di-await: di test (dan platform tanpa clipboard) panggilan ini
       // bisa tidak pernah selesai, dan SnackBar tidak akan muncul.
-      unawaited(Clipboard.setData(ClipboardData(text: message)).catchError((_) {}));
+      unawaited(
+        Clipboard.setData(ClipboardData(text: message)).catchError((_) {}),
+      );
       showInfoSnackBar(
         context,
         'Tidak ada aplikasi email yang bisa dibuka. Pesanmu sudah disalin; '

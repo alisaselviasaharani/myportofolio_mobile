@@ -79,7 +79,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         authErrorMessage(
           e,
           failed: 'Gagal menyimpan kata sandi',
-          rejected: 'Tautan tidak valid atau sudah kedaluwarsa. Minta tautan '
+          rejected:
+              'Tautan tidak valid atau sudah kedaluwarsa. Minta tautan '
               'baru.',
         ),
       );

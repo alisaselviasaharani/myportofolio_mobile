@@ -11,18 +11,12 @@ import 'package:provider/provider.dart';
 
 /// Titik masuk aplikasi.
 void main() {
-  runApp(
-    MyApp(apiClient: ApiClient(), showIntro: true),
-  );
+  runApp(MyApp(apiClient: ApiClient(), showIntro: true));
 }
 
 /// Widget root aplikasi MyPortfolio.
 class MyApp extends StatelessWidget {
-  const MyApp({
-    required this.apiClient,
-    this.showIntro = false,
-    super.key,
-  });
+  const MyApp({required this.apiClient, this.showIntro = false, super.key});
 
   final ApiClient apiClient;
 
@@ -49,25 +43,17 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         // API Client.
-        Provider.value(
-          value: apiClient,
-        ),
+        Provider.value(value: apiClient),
 
         // Authentication State.
-        ChangeNotifierProvider(
-          create: (_) => AuthState(apiClient),
-        ),
+        ChangeNotifierProvider(create: (_) => AuthState(apiClient)),
 
         // Application Settings.
-        ChangeNotifierProvider(
-          create: (_) => AppSettings(),
-        ),
+        ChangeNotifierProvider(create: (_) => AppSettings()),
 
         // Notification State.
         ChangeNotifierProvider(
-          create: (context) => NotificationState(
-            context.read<AppSettings>(),
-          ),
+          create: (context) => NotificationState(context.read<AppSettings>()),
         ),
       ],
 
@@ -93,9 +79,7 @@ class MyApp extends StatelessWidget {
                 color: const Color(0xFFCDEEF9),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: 430,
-                    ),
+                    constraints: const BoxConstraints(maxWidth: 430),
                     child: child,
                   ),
                 ),

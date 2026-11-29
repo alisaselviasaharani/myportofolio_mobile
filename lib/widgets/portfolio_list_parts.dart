@@ -85,7 +85,10 @@ class PortfolioAddPill extends StatelessWidget {
           colors: [OceanColors.purpleStart, OceanColors.purpleEnd],
         ),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 2),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.85),
+          width: 2,
+        ),
         boxShadow: [
           BoxShadow(
             color: OceanColors.purpleEnd.withValues(alpha: 0.4),

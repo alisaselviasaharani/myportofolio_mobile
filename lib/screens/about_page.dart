@@ -77,9 +77,8 @@ class AboutPage extends StatelessWidget {
     // Tidak di-await: di test (dan platform tanpa clipboard) panggilan ini
     // bisa tidak pernah selesai, dan SnackBar tidak akan muncul.
     unawaited(
-      Clipboard.setData(
-        ClipboardData(text: social.uri.toString()),
-      ).catchError((_) {}),
+      Clipboard.setData(ClipboardData(text: social.uri.toString()))
+          .catchError((_) {}),
     );
     showInfoSnackBar(
       context,
@@ -118,7 +117,8 @@ class AboutPage extends StatelessWidget {
                       mascotWidth: 118,
                       sparkles: true,
                       title: 'About Me',
-                      subtitle: 'Sedikit cerita tentang saya\ndan perjalanan saya.',
+                      subtitle:
+                          'Sedikit cerita tentang saya\ndan perjalanan saya.',
                       decoration: ClownfishMascot(width: 48),
                     ),
                     const SizedBox(height: 14),
@@ -190,9 +190,13 @@ class AboutPage extends StatelessWidget {
           const SizedBox(height: 16),
           const Row(
             children: [
-              Expanded(child: _Fact(label: 'NPM', value: npm)),
+              Expanded(
+                child: _Fact(label: 'NPM', value: npm),
+              ),
               SizedBox(width: 10),
-              Expanded(child: _Fact(label: 'Program', value: studyProgram)),
+              Expanded(
+                child: _Fact(label: 'Program', value: studyProgram),
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -223,7 +227,8 @@ class AboutPage extends StatelessWidget {
             icon: Icons.school,
             color: const Color(0xFF6C4FD8),
             title: 'Education',
-            description: 'Riwayat pendidikan dan pelatihan yang pernah saya ikuti.',
+            description:
+                'Riwayat pendidikan dan pelatihan yang pernah saya ikuti.',
             onTap: () => _push(context, const EducationListScreen()),
           ),
           _ShortcutRow(
@@ -231,7 +236,8 @@ class AboutPage extends StatelessWidget {
             icon: Icons.work,
             color: const Color(0xFF4A56C4),
             title: 'Experience',
-            description: 'Organisasi dan kegiatan yang membentuk perjalanan saya.',
+            description:
+                'Organisasi dan kegiatan yang membentuk perjalanan saya.',
             onTap: () => _push(context, const ExperienceListScreen()),
           ),
           _ShortcutRow(
@@ -247,7 +253,8 @@ class AboutPage extends StatelessWidget {
             icon: Icons.psychology,
             color: const Color(0xFFE0409A),
             title: 'Skills & Interests',
-            description: 'Kemampuan, tools yang dikuasai, dan hal yang saya sukai.',
+            description:
+                'Kemampuan, tools yang dikuasai, dan hal yang saya sukai.',
             onTap: () => _push(context, const SkillsPage()),
           ),
         ],

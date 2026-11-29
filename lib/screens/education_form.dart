@@ -36,7 +36,11 @@ import 'package:provider/provider.dart';
 /// website. Deskripsi, mata kuliah, tanggal, dan status tetap tampil selama
 /// aplikasi terbuka, tetapi tidak tersimpan di server.
 class EducationFormPage extends StatefulWidget {
-  const EducationFormPage({super.key, this.education, this.popOnSuccess = false});
+  const EducationFormPage({
+    super.key,
+    this.education,
+    this.popOnSuccess = false,
+  });
 
   /// `true` jika form dibuka dari daftar pendidikan: setelah berhasil, form
   /// ditutup dan kembali ke daftar tersebut. Jika `false` (dibuka dari menu),
@@ -493,7 +497,8 @@ class _EducationFormPageState extends State<EducationFormPage> {
                             keyboardType: TextInputType.multiline,
                             textCapitalization: TextCapitalization.sentences,
                             decoration: oceanInputDecoration(
-                              hint: 'Ceritakan singkat tentang pendidikan ini...',
+                              hint:
+                                  'Ceritakan singkat tentang pendidikan ini...',
                               showCounter: true,
                             ),
                           ),
@@ -507,7 +512,8 @@ class _EducationFormPageState extends State<EducationFormPage> {
                             controller: _coursesController,
                             textInputAction: TextInputAction.done,
                             decoration: oceanInputDecoration(
-                              hint: 'Tambahkan mata kuliah, pisahkan dengan koma',
+                              hint:
+                                  'Tambahkan mata kuliah, pisahkan dengan koma',
                               prefixIcon: const Icon(
                                 Icons.library_books_outlined,
                               ),

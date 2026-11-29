@@ -277,10 +277,7 @@ class _Hero extends StatelessWidget {
           Positioned(
             left: 12,
             bottom: 0,
-            child: InstitutionBadge(
-              institution: institution,
-              size: _badgeSize,
-            ),
+            child: InstitutionBadge(institution: institution, size: _badgeSize),
           ),
         ],
       ),

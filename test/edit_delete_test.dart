@@ -113,7 +113,10 @@ void main() {
     testWidgets('Edit mengisi form, PATCH ke Django, lalu detail diperbarui', (
       tester,
     ) async {
-      await _open(tester, const ExperienceDetailScreen(experience: _experience));
+      await _open(
+        tester,
+        const ExperienceDetailScreen(experience: _experience),
+      );
 
       await tester.tap(find.byKey(const Key('editButton')));
       await tester.pumpAndSettle();
@@ -146,7 +149,10 @@ void main() {
       tester,
     ) async {
       PortfolioStore.instance.experienceCount.value = 3;
-      await _open(tester, const ExperienceDetailScreen(experience: _experience));
+      await _open(
+        tester,
+        const ExperienceDetailScreen(experience: _experience),
+      );
 
       await _confirmDelete(tester);
 
@@ -161,7 +167,10 @@ void main() {
     });
 
     testWidgets('Batal pada konfirmasi tidak menghapus', (tester) async {
-      await _open(tester, const ExperienceDetailScreen(experience: _experience));
+      await _open(
+        tester,
+        const ExperienceDetailScreen(experience: _experience),
+      );
 
       await tester.tap(find.byKey(const Key('deleteButton')));
       await tester.pumpAndSettle();

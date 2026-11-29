@@ -102,9 +102,7 @@ void main() {
     await _launch(
       tester,
       prefs: {'onboarding_seen': true},
-      server: MockClient(
-        (_) async => http.Response('{"token":"tok-1"}', 200),
-      ),
+      server: MockClient((_) async => http.Response('{"token":"tok-1"}', 200)),
     );
     await tester.pumpAndSettle();
 

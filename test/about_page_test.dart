@@ -101,10 +101,7 @@ void main() {
       await tester.tap(find.byTooltip('Open navigation menu'));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.descendant(
-          of: find.byType(Drawer),
-          matching: find.text('About'),
-        ),
+        find.descendant(of: find.byType(Drawer), matching: find.text('About')),
       );
       await tester.pumpAndSettle();
 

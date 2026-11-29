@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/l10n/app_strings.dart';
 import 'package:myportofolio_mobile/services/app_settings.dart';
@@ -34,10 +33,7 @@ class LanguageScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.55),
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
+              border: Border.all(color: Colors.white, width: 1.5),
               boxShadow: [
                 BoxShadow(
                   color: OceanColors.deep.withValues(alpha: 0.12),
@@ -101,10 +97,7 @@ class _LanguageOption extends StatelessWidget {
         borderRadius: BorderRadius.circular(26),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
               flag,
@@ -127,18 +120,12 @@ class _LanguageOption extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: selected ? _checkColor : Colors.white,
                   border: Border.all(
-                    color: selected
-                        ? _checkColor
-                        : const Color(0xFF7FC4EA),
+                    color: selected ? _checkColor : const Color(0xFF7FC4EA),
                     width: 2,
                   ),
                 ),
                 child: selected
-                    ? const Icon(
-                        Icons.check,
-                        color: Colors.white,
-                        size: 22,
-                      )
+                    ? const Icon(Icons.check, color: Colors.white, size: 22)
                     : null,
               ),
             ],

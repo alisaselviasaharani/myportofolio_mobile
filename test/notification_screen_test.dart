@@ -34,7 +34,8 @@ void main() {
   testWidgets('menampilkan notifikasi dan menandainya dibaca', (tester) async {
     tall(tester);
     final settings = AppSettings();
-    final state = NotificationState(settings)..add('Pendidikan ditambahkan', 'UI');
+    final state = NotificationState(settings)
+      ..add('Pendidikan ditambahkan', 'UI');
     await tester.pumpWidget(_app(settings, state));
 
     expect(find.text('Pendidikan ditambahkan'), findsOneWidget);

@@ -76,7 +76,10 @@ void main() {
     });
 
     test('menerima yang sama persis', () {
-      expect(FormValidators.confirmPassword('rahasia123', 'rahasia123'), isNull);
+      expect(
+        FormValidators.confirmPassword('rahasia123', 'rahasia123'),
+        isNull,
+      );
     });
   });
 }
