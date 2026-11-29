@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/l10n/app_strings.dart';
 import 'package:myportofolio_mobile/screens/forgot_password_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/register_screen.dart';
@@ -6,6 +7,7 @@ import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/services/google_auth.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/utils/auth_errors.dart';
+import 'package:myportofolio_mobile/utils/notify.dart';
 import 'package:myportofolio_mobile/utils/snackbar.dart';
 import 'package:myportofolio_mobile/utils/validators.dart';
 import 'package:myportofolio_mobile/widgets/auth_form_parts.dart';
@@ -95,6 +97,14 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Login berhasil: dari pintu masuk membuka beranda, selain itu kembali
   /// ke halaman pemanggil dengan hasil `true`.
   void _finish() {
+    // Notifikasi (di layar Notifikasi) bahwa login berhasil, baik lewat
+    // username/kata sandi maupun Google.
+    final strings = AppStrings.of(context, listen: false);
+    pushNotification(
+      context,
+      strings.get('loginNotifTitle'),
+      strings.get('loginNotifBody'),
+    );
     if (widget.entry) {
       _openHome();
     } else {

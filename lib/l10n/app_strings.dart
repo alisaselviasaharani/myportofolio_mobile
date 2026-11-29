@@ -16,11 +16,15 @@ class AppStrings {
   /// listen = false:
   /// Mengambil bahasa tanpa berlangganan perubahan.
   static AppStrings of(BuildContext context, {bool listen = true}) {
-    final settings = listen
-        ? context.watch<AppSettings>()
-        : context.read<AppSettings>();
+    // Tanpa provider (mis. halaman dites sendiri) dipakai bahasa Indonesia.
+    AppSettings? settings;
+    try {
+      settings = Provider.of<AppSettings>(context, listen: listen);
+    } on ProviderNotFoundException {
+      settings = null;
+    }
 
-    return forLanguage(settings.language);
+    return forLanguage(settings?.language ?? AppLanguage.id);
   }
 
   /// Mengambil teks berdasarkan bahasa.
@@ -97,6 +101,79 @@ class AppStrings {
     'minutesAgo': 'mnt lalu',
     'hoursAgo': 'jam lalu',
     'daysAgo': 'hari lalu',
+
+    // ----- Navigasi, beranda, dan halaman utama -----
+    'Home': 'Beranda',
+    'Add Education': 'Tambah Pendidikan',
+    'My Education': 'Pendidikanku',
+    'My Experience': 'Pengalamanku',
+    'My Certification': 'Sertifikasiku',
+    'Add Experience': 'Tambah Pengalaman',
+    'Add Certification': 'Tambah Sertifikasi',
+    'My Skills': 'Keahlianku',
+    'Contact Me': 'Hubungi Saya',
+    'About Me': 'Tentang Saya',
+    'Login': 'Masuk',
+    'Logout': 'Keluar',
+    'loginSuccess': 'Berhasil masuk.',
+    'loginNotifTitle': 'Berhasil masuk',
+    'loginNotifBody': 'Selamat datang kembali di MyPortfolio.',
+    'pressedButton': 'Kamu telah menekan tombol {name}!',
+    'Education': 'Pendidikan',
+    'Experience': 'Pengalaman',
+    'Certifications': 'Sertifikasi',
+    'items': 'item',
+    'item': 'item',
+    'heroGreeting': 'Hai, aku Alisa! 👋',
+    'heroBody': 'Mahasiswa Ilmu Komputer di Universitas Indonesia.\n'
+        'Selamat datang di sudut kecilku di laut! 🌊\n',
+
+    // ----- Profil dan Favorit -----
+    'profile': 'Profil',
+    'favorites': 'Favorit',
+    'Computer Science Student': 'Mahasiswa Ilmu Komputer',
+    'Kelas': 'Kelas',
+    'Kampus': 'Kampus',
+    'noFavorites': 'Belum ada pendidikan favorit.',
+    'noFavoritesHint': 'Tekan ikon bintang di halaman detail untuk menandai.',
+
+    // ----- Skills -----
+    'skillsSubtitle': 'Kumpulan kemampuan yang saya miliki '
+        'dan terus saya kembangkan.',
+    'Technical Skills': 'Keahlian Teknis',
+    'Soft Skills': 'Soft Skills',
+    'Tools & Others': 'Alat & Lainnya',
+    'Teamwork': 'Kerja Sama Tim',
+    'Communication': 'Komunikasi',
+    'Problem Solving': 'Pemecahan Masalah',
+    'Time Management': 'Manajemen Waktu',
+    'Adaptability': 'Adaptabilitas',
+    'Creativity': 'Kreativitas',
+    'Leadership': 'Kepemimpinan',
+    'Collaboration': 'Kolaborasi',
+
+    // ----- About Me -----
+    'aboutSubtitle': 'Sedikit cerita tentang saya\ndan perjalanan saya.',
+    'aboutKicker': 'Ilmu Komputer · Universitas Indonesia',
+    'aboutBio': 'Mahasiswa Ilmu Komputer di Universitas Indonesia yang suka '
+        'belajar, mencoba hal baru, dan mengembangkan kemampuan di bidang '
+        'teknologi dan data.',
+    'Program': 'Program',
+    'studyProgram': 'S1 Ilmu Komputer',
+    'linkFailed': 'tidak bisa dibuka. Alamatnya disalin:',
+    'aboutEducationDesc':
+        'Riwayat pendidikan dan pelatihan yang pernah saya ikuti.',
+    'aboutExperienceDesc':
+        'Organisasi dan kegiatan yang membentuk perjalanan saya.',
+    'Achievements': 'Pencapaian',
+    'aboutAchievementsDesc': 'Pencapaian dan penghargaan dari waktu ke waktu.',
+    'Skills & Interests': 'Keahlian & Minat',
+    'aboutSkillsDesc':
+        'Kemampuan, tools yang dikuasai, dan hal yang saya sukai.',
+    'profileNotLoggedIn': 'Belum login',
+    'profileLoginHint': 'Login untuk melihat profil akunmu.',
+    'profileLoadFailed': 'Gagal memuat profil.',
+    'retry': 'Coba lagi',
   });
 
   /// Bahasa Inggris.
@@ -135,5 +212,78 @@ class AppStrings {
     'minutesAgo': 'min ago',
     'hoursAgo': 'h ago',
     'daysAgo': 'd ago',
+
+    // ----- Navigation, home, and main pages -----
+    'Home': 'Home',
+    'Add Education': 'Add Education',
+    'My Education': 'My Education',
+    'My Experience': 'My Experience',
+    'My Certification': 'My Certifications',
+    'Add Experience': 'Add Experience',
+    'Add Certification': 'Add Certification',
+    'My Skills': 'My Skills',
+    'Contact Me': 'Contact Me',
+    'About Me': 'About Me',
+    'Login': 'Login',
+    'Logout': 'Log out',
+    'loginSuccess': 'Logged in.',
+    'loginNotifTitle': 'Logged in',
+    'loginNotifBody': 'Welcome back to MyPortfolio.',
+    'pressedButton': 'You pressed the {name} button!',
+    'Education': 'Education',
+    'Experience': 'Experience',
+    'Certifications': 'Certifications',
+    'items': 'items',
+    'item': 'item',
+    'heroGreeting': "Hi, I'm Alisa! 👋",
+    'heroBody': 'Computer Science student at Universitas Indonesia.\n'
+        'Welcome to my little corner of the sea! 🌊\n',
+
+    // ----- Profile and Favorites -----
+    'profile': 'Profile',
+    'favorites': 'Favorites',
+    'Computer Science Student': 'Computer Science Student',
+    'Kelas': 'Class',
+    'Kampus': 'Campus',
+    'noFavorites': 'No favorite education yet.',
+    'noFavoritesHint': 'Tap the star icon on the detail page to add one.',
+
+    // ----- Skills -----
+    'skillsSubtitle': 'A collection of skills I have '
+        'and keep developing.',
+    'Technical Skills': 'Technical Skills',
+    'Soft Skills': 'Soft Skills',
+    'Tools & Others': 'Tools & Others',
+    'Teamwork': 'Teamwork',
+    'Communication': 'Communication',
+    'Problem Solving': 'Problem Solving',
+    'Time Management': 'Time Management',
+    'Adaptability': 'Adaptability',
+    'Creativity': 'Creativity',
+    'Leadership': 'Leadership',
+    'Collaboration': 'Collaboration',
+
+    // ----- About Me -----
+    'aboutSubtitle': 'A little about me\nand my journey.',
+    'aboutKicker': 'Computer Science · Universitas Indonesia',
+    'aboutBio': 'Computer Science student at Universitas Indonesia who is '
+        'interested in learning, exploring new things, and developing skills '
+        'in technology and data.',
+    'Program': 'Program',
+    'studyProgram': 'B.Sc. in Computer Science',
+    'linkFailed': "couldn't be opened. The address was copied:",
+    'aboutEducationDesc':
+        'The education and training I have taken part in.',
+    'aboutExperienceDesc':
+        'Organizations and activities that shaped my journey.',
+    'Achievements': 'Achievements',
+    'aboutAchievementsDesc': 'Achievements and awards over time.',
+    'Skills & Interests': 'Skills & Interests',
+    'aboutSkillsDesc':
+        'Skills, tools I use, and things I enjoy.',
+    'profileNotLoggedIn': 'Not logged in',
+    'profileLoginHint': 'Log in to see your account profile.',
+    'profileLoadFailed': 'Failed to load profile.',
+    'retry': 'Retry',
   });
 }

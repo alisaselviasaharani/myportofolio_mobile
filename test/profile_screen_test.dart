@@ -42,7 +42,7 @@ void main() {
     await _pumpProfile(tester);
 
     expect(find.text('Belum login'), findsOneWidget);
-    expect(find.text('Login'), findsOneWidget);
+    expect(find.text('Masuk'), findsOneWidget);
     expect(find.text('Alisa Selvia Saharani'), findsNothing);
   });
 
@@ -70,7 +70,7 @@ void main() {
     expect(find.text('Budi Santoso'), findsOneWidget);
     expect(find.text('@budi'), findsOneWidget);
     expect(find.text('budi@example.com'), findsOneWidget);
-    expect(find.text('Logout'), findsOneWidget);
+    expect(find.text('Keluar'), findsOneWidget);
   });
 
   testWidgets('Gagal memuat profil menampilkan tombol Retry', (tester) async {

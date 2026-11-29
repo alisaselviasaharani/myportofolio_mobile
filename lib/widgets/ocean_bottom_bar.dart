@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/l10n/app_strings.dart';
 import 'package:myportofolio_mobile/screens/achievement_form.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
 import 'package:myportofolio_mobile/screens/education_list_screen.dart';
@@ -60,6 +61,7 @@ class OceanBottomBar extends StatelessWidget {
   }
 
   void _showAddSheet(BuildContext context) {
+    final strings = AppStrings.of(context, listen: false);
     showModalBottomSheet<void>(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -81,26 +83,29 @@ class OceanBottomBar extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Padding(
-                padding: EdgeInsets.all(16),
+              Padding(
+                padding: const EdgeInsets.all(16),
                 child: Text(
-                  'Tambah data',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  strings.addData,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               ListTile(
                 leading: const Icon(Icons.work_outline),
-                title: const Text('Add Experience'),
+                title: Text(strings.get('Add Experience')),
                 onTap: () => open(const ExperienceFormPage()),
               ),
               ListTile(
                 leading: const Icon(Icons.school_outlined),
-                title: const Text('Add Education'),
+                title: Text(strings.get('Add Education')),
                 onTap: () => open(const EducationFormPage()),
               ),
               ListTile(
                 leading: const Icon(Icons.emoji_events_outlined),
-                title: const Text('Add Certification'),
+                title: Text(strings.get('Add Certification')),
                 onTap: () => open(const AchievementFormPage()),
               ),
               const SizedBox(height: 8),
@@ -113,6 +118,7 @@ class OceanBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     return SafeArea(
       top: false,
       child: Padding(
@@ -136,7 +142,7 @@ class OceanBottomBar extends StatelessWidget {
               Expanded(
                 child: _BarItem(
                   icon: homeSelected ? Icons.home : Icons.home_outlined,
-                  label: 'Beranda',
+                  label: strings.navHome,
                   selected: homeSelected,
                   onTap: () => _goHome(context),
                 ),
@@ -144,20 +150,23 @@ class OceanBottomBar extends StatelessWidget {
               Expanded(
                 child: _BarItem(
                   icon: Icons.auto_stories_outlined,
-                  label: 'Portofolio',
+                  label: strings.navPortfolio,
                   selected: portfolioSelected,
                   onTap: () => _openPage(context, const EducationListScreen()),
                 ),
               ),
               Expanded(
                 child: Center(
-                  child: _AddButton(onTap: () => _showAddSheet(context)),
+                  child: _AddButton(
+                    label: strings.navAdd,
+                    onTap: () => _showAddSheet(context),
+                  ),
                 ),
               ),
               Expanded(
                 child: _BarItem(
                   icon: favoriteSelected ? Icons.star : Icons.star_border,
-                  label: 'Favorit',
+                  label: strings.navFavorite,
                   selected: favoriteSelected,
                   onTap: () => _openPage(context, const FavoriteScreen()),
                 ),
@@ -165,7 +174,7 @@ class OceanBottomBar extends StatelessWidget {
               Expanded(
                 child: _BarItem(
                   icon: profileSelected ? Icons.person : Icons.person_outline,
-                  label: 'Profil',
+                  label: strings.navProfile,
                   selected: profileSelected,
                   onTap: () => _openPage(context, const ProfileScreen()),
                 ),
@@ -222,14 +231,15 @@ class _BarItem extends StatelessWidget {
 }
 
 class _AddButton extends StatelessWidget {
-  const _AddButton({required this.onTap});
+  const _AddButton({required this.label, required this.onTap});
 
+  final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Tambah',
+      message: label,
       child: GestureDetector(
         onTap: onTap,
         child: Container(

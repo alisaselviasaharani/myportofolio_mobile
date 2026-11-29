@@ -10,19 +10,34 @@ import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:provider/provider.dart';
 
 /// Titik masuk aplikasi.
-void main() {
-  runApp(MyApp(apiClient: ApiClient(), showIntro: true));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Bahasa yang dipilih terakhir kali dipakai lagi saat aplikasi dibuka.
+  final language = await AppSettings.loadSavedLanguage();
+
+  runApp(
+    MyApp(apiClient: ApiClient(), showIntro: true, initialLanguage: language),
+  );
 }
 
 /// Widget root aplikasi MyPortfolio.
 class MyApp extends StatelessWidget {
-  const MyApp({required this.apiClient, this.showIntro = false, super.key});
+  const MyApp({
+    required this.apiClient,
+    this.showIntro = false,
+    this.initialLanguage = AppLanguage.id,
+    super.key,
+  });
 
   final ApiClient apiClient;
 
   /// `true` (dipakai `main`): mulai dari splash, onboarding, lalu login.
   /// `false`: langsung ke beranda (dipakai test).
   final bool showIntro;
+
+  /// Bahasa awal aplikasi (hasil bacaan penyimpanan lokal).
+  final AppLanguage initialLanguage;
 
   /// Mengubah AppThemeMode menjadi ThemeMode Flutter.
   ThemeMode _getThemeMode(AppThemeMode mode) {
@@ -49,7 +64,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthState(apiClient)),
 
         // Application Settings.
-        ChangeNotifierProvider(create: (_) => AppSettings()),
+        ChangeNotifierProvider(create: (_) => AppSettings(initialLanguage)),
 
         // Notification State.
         ChangeNotifierProvider(

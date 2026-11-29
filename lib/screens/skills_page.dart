@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/l10n/app_strings.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/widgets/illustrations.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
@@ -37,6 +38,7 @@ class SkillsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     final top = MediaQuery.paddingOf(context).top + oceanAppBarHeight;
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -57,34 +59,32 @@ class SkillsPage extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(16, top + 10, 16, 120),
                 child: Column(
                   children: [
-                    const HeroBanner(
+                    HeroBanner(
                       mascotAsset: 'assets/images/nailong_popcorn.gif',
                       mascotWidth: 118,
                       sparkles: true,
-                      title: 'My Skills',
-                      subtitle:
-                          'Kumpulan kemampuan yang saya miliki '
-                          'dan terus saya kembangkan.',
-                      decoration: ClownfishMascot(width: 48),
+                      title: strings.get('My Skills'),
+                      subtitle: strings.get('skillsSubtitle'),
+                      decoration: const ClownfishMascot(width: 48),
                     ),
                     const SizedBox(height: 14),
-                    const _SkillSection(
+                    _SkillSection(
                       icon: Icons.code,
-                      title: 'Technical Skills',
+                      title: strings.get('Technical Skills'),
                       colors: [Color(0xFF6C4FD8), Color(0xFF8E6CF0)],
                       skills: _technical,
                     ),
                     const SizedBox(height: 14),
-                    const _SkillSection(
+                    _SkillSection(
                       icon: Icons.groups,
-                      title: 'Soft Skills',
+                      title: strings.get('Soft Skills'),
                       colors: [Color(0xFFE0409A), Color(0xFFF26BB8)],
                       skills: _soft,
                     ),
                     const SizedBox(height: 14),
-                    const _SkillSection(
+                    _SkillSection(
                       icon: Icons.settings,
-                      title: 'Tools & Others',
+                      title: strings.get('Tools & Others'),
                       colors: [OceanColors.buttonStart, OceanColors.buttonEnd],
                       skills: _tools,
                     ),
@@ -201,7 +201,7 @@ class _SkillTile extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            skill.name,
+            AppStrings.of(context).get(skill.name),
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,

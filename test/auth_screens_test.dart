@@ -9,7 +9,9 @@ import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/screens/register_screen.dart';
 import 'package:myportofolio_mobile/screens/reset_password_screen.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/app_settings.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/services/notification_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_form_parts.dart';
 import 'package:provider/provider.dart';
 
@@ -21,6 +23,7 @@ Future<AuthState> _open(
   Widget page, {
   MockClient? server,
   void Function(Object? result)? onPop,
+  NotificationState? notifications,
 }) async {
   // Layar tinggi agar semua field terlihat tanpa menggulir.
   tester.view.physicalSize = const Size(800, 2400);
@@ -37,6 +40,8 @@ Future<AuthState> _open(
       providers: [
         Provider.value(value: api),
         ChangeNotifierProvider.value(value: auth),
+        if (notifications != null)
+          ChangeNotifierProvider.value(value: notifications),
       ],
       child: MaterialApp(
         home: Builder(
@@ -118,6 +123,52 @@ void main() {
       expect(auth.isLoggedIn, isTrue);
       expect(popped, isTrue);
       expect(find.byType(LoginScreen), findsNothing);
+    });
+
+    testWidgets('berhasil: menambah notifikasi login', (tester) async {
+      final notifications = NotificationState(AppSettings());
+      await _open(
+        tester,
+        const LoginScreen(),
+        notifications: notifications,
+        server: MockClient((request) async {
+          if (request.url.path == '/api/v1/auth/me/') {
+            return http.Response(
+              jsonEncode({
+                'username': 'alisa',
+                'email': 'alisa@example.com',
+                'full_name': 'Alisa',
+                'is_superuser': false,
+              }),
+              200,
+            );
+          }
+          return http.Response(jsonEncode({'token': 'abc'}), 200);
+        }),
+      );
+
+      await _type(tester, 'usernameField', 'alisa');
+      await _type(tester, 'passwordField', 'rahasia123');
+      await _tapButton(tester, 'Masuk');
+
+      expect(notifications.items, hasLength(1));
+      expect(notifications.items.first.title, 'Berhasil masuk');
+    });
+
+    testWidgets('gagal: tidak menambah notifikasi login', (tester) async {
+      final notifications = NotificationState(AppSettings());
+      await _open(
+        tester,
+        const LoginScreen(),
+        notifications: notifications,
+        server: MockClient((_) async => http.Response('{}', 400)),
+      );
+
+      await _type(tester, 'usernameField', 'alisa');
+      await _type(tester, 'passwordField', 'salah-salah');
+      await _tapButton(tester, 'Masuk');
+
+      expect(notifications.items, isEmpty);
     });
 
     testWidgets('gagal: menampilkan pesan dan tetap di halaman login', (

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/l10n/app_strings.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
@@ -16,6 +17,8 @@ class ItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final label = strings.get(item.name);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
@@ -49,7 +52,9 @@ class ItemCard extends StatelessWidget {
               ..hideCurrentSnackBar()
               ..showSnackBar(
                 SnackBar(
-                  content: Text("Kamu telah menekan tombol ${item.name}!"),
+                  content: Text(
+                    strings.get('pressedButton').replaceAll('{name}', label),
+                  ),
                 ),
               );
             // Navigate ke halaman tujuan milik item (jika ada).
@@ -74,7 +79,7 @@ class ItemCard extends StatelessWidget {
                 Icon(item.icon, color: item.iconColor, size: 40.0),
                 const SizedBox(height: 8),
                 Text(
-                  item.name,
+                  label,
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
