@@ -1,8 +1,4 @@
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/data/portfolio_store.dart';
 import 'package:myportofolio_mobile/main.dart';
@@ -228,8 +224,8 @@ void main() {
       _useTallScreen(tester);
       await tester.pumpWidget(const MaterialApp(home: ContactPage()));
 
-      await tester.ensureVisible(find.text('Kirim Pesan'));
-      await tester.tap(find.text('Kirim Pesan'));
+      await tester.ensureVisible(find.text('Kirim lewat Email'));
+      await tester.tap(find.text('Kirim lewat Email'));
       await tester.pump();
       expect(find.text('Nama lengkap tidak boleh kosong!'), findsOneWidget);
       expect(find.text('Email tidak boleh kosong!'), findsOneWidget);
@@ -243,25 +239,7 @@ void main() {
       expect(find.text('Format email tidak valid!'), findsOneWidget);
     });
 
-    testWidgets('Contact mengirim pesan ke backend lalu menampilkan dialog', (
-      tester,
-    ) async {
-      _useTallScreen(tester);
-      final requests = <http.Request>[];
-      final api = ApiClient(
-        baseUrl: 'http://test',
-        client: MockClient((request) async {
-          requests.add(request);
-          return http.Response('{"detail":"Pesan terkirim."}', 201);
-        }),
-      );
-      await tester.pumpWidget(
-        Provider.value(
-          value: api,
-          child: const MaterialApp(home: ContactPage()),
-        ),
-      );
-
+    Future<void> fillAndSend(WidgetTester tester) async {
       await tester.enterText(
         find.byKey(const Key('contactNameField')),
         'Alisa',
@@ -272,56 +250,53 @@ void main() {
       );
       await tester.enterText(
         find.byKey(const Key('contactMessageField')),
-        'Halo!',
+        'Halo, apa kabar?',
       );
-      await tester.ensureVisible(find.text('Kirim Pesan'));
-      await tester.tap(find.text('Kirim Pesan'));
+      await tester.ensureVisible(find.text('Kirim lewat Email'));
+      await tester.tap(find.text('Kirim lewat Email'));
       await tester.pumpAndSettle();
+    }
 
-      expect(requests, hasLength(1));
-      expect(requests.single.url.path, '/api/v1/contact/');
-      expect(jsonDecode(requests.single.body), {
-        'name': 'Alisa',
-        'email': 'alisa@ui.ac.id',
-        'message': 'Halo!',
-      });
-      expect(find.text('Message Sent!'), findsOneWidget);
+    testWidgets('Contact membuka aplikasi email dengan pesan terisi', (
+      tester,
+    ) async {
+      _useTallScreen(tester);
+      final launched = <Uri>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ContactPage(
+            emailLauncher: (uri) async {
+              launched.add(uri);
+              return true;
+            },
+          ),
+        ),
+      );
+
+      await fillAndSend(tester);
+
+      expect(launched, hasLength(1));
+      final uri = launched.single;
+      expect(uri.scheme, 'mailto');
+      expect(uri.path, 'alisaselvias@gmail.com');
+      expect(uri.queryParameters['subject'], contains('Alisa'));
+      expect(uri.queryParameters['body'], contains('Halo, apa kabar?'));
+      expect(uri.queryParameters['body'], contains('alisa@ui.ac.id'));
+      expect(find.textContaining('Aplikasi email dibuka'), findsOneWidget);
     });
 
-    testWidgets('Contact gagal kirim: tidak ada dialog sukses, isian tetap', (
+    testWidgets('Contact tanpa aplikasi email: pesan disalin, isian tetap', (
       tester,
     ) async {
       _useTallScreen(tester);
-      final api = ApiClient(
-        baseUrl: 'http://test',
-        client: MockClient((request) async => http.Response('{}', 503)),
-      );
       await tester.pumpWidget(
-        Provider.value(
-          value: api,
-          child: const MaterialApp(home: ContactPage()),
-        ),
+        MaterialApp(home: ContactPage(emailLauncher: (_) async => false)),
       );
 
-      await tester.enterText(
-        find.byKey(const Key('contactNameField')),
-        'Alisa',
-      );
-      await tester.enterText(
-        find.byKey(const Key('contactEmailField')),
-        'alisa@ui.ac.id',
-      );
-      await tester.enterText(
-        find.byKey(const Key('contactMessageField')),
-        'Halo!',
-      );
-      await tester.ensureVisible(find.text('Kirim Pesan'));
-      await tester.tap(find.text('Kirim Pesan'));
-      await tester.pumpAndSettle();
+      await fillAndSend(tester);
 
-      expect(find.text('Message Sent!'), findsNothing);
-      expect(find.textContaining('belum bisa mengirim email'), findsOneWidget);
-      expect(find.text('Halo!'), findsOneWidget);
+      expect(find.textContaining('Tidak ada aplikasi email'), findsOneWidget);
+      expect(find.text('Halo, apa kabar?'), findsOneWidget);
     });
   });
 

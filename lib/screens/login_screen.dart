@@ -62,8 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      // Backend memeriksa field `username`; isian "email atau username"
-      // dikirim apa adanya.
+      // Backend hanya memeriksa field `username` (tidak menerima email).
       await auth.login(
         _identifier.text.trim(),
         _password.text,
@@ -78,7 +77,10 @@ class _LoginScreenState extends State<LoginScreen> {
         authErrorMessage(
           e,
           failed: 'Login gagal',
-          rejected: 'Email/username atau kata sandi salah.',
+          rejected: _identifier.text.contains('@')
+              ? 'Login memakai username, bukan email. Isi username akunmu '
+                    'dan kata sandi.'
+              : 'Username atau kata sandi salah.',
         ),
       );
     } finally {
@@ -128,7 +130,11 @@ class _LoginScreenState extends State<LoginScreen> {
       _finish();
     } on GoogleAuthUnavailable catch (e) {
       if (!mounted) return;
-      showInfoSnackBar(context, e.message);
+      showInfoSnackBar(
+        context,
+        e.message,
+        duration: const Duration(seconds: 20),
+      );
     } catch (e) {
       if (!mounted) return;
       showInfoSnackBar(
@@ -171,14 +177,14 @@ class _LoginScreenState extends State<LoginScreen> {
         AuthTextField(
           key: const Key('usernameField'),
           controller: _identifier,
-          hint: 'Email atau Username',
-          icon: Icons.mail_outline,
-          keyboardType: TextInputType.emailAddress,
+          hint: 'Username',
+          icon: Icons.person_outline,
+          keyboardType: TextInputType.text,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.username],
           validator: (value) => FormValidators.requiredText(
             value,
-            fieldName: 'Email atau username',
+            fieldName: 'Username',
           ),
         ),
         const SizedBox(height: 14),

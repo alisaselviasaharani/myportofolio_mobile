@@ -1,3 +1,5 @@
+import 'package:myportofolio_mobile/config.dart';
+import 'package:myportofolio_mobile/utils/institution_assets.dart';
 import 'package:myportofolio_mobile/utils/period_format.dart';
 
 /// Jenjang pendidikan yang bisa dipilih pada form.
@@ -107,9 +109,10 @@ class Education {
         : DegreeLevel.fromLabel(degree.substring(0, separator));
     final major = separator == -1 ? '' : degree.substring(separator + 3);
     final period = json['period']?.toString() ?? '';
+    final institution = json['institution']?.toString() ?? '';
     return Education(
       id: json['id']?.toString(),
-      institution: json['institution']?.toString() ?? '',
+      institution: institution,
       degree: degree,
       period: period,
       logo: json['logo']?.toString() ?? '',
@@ -118,7 +121,11 @@ class Education {
       major: major,
       // Django tidak menyimpan status. Masih aktif jika periode berakhir
       // "Sekarang" atau tanggal akhirnya (perkiraan lulus) belum lewat.
-      isCurrent: isPeriodOngoing(period),
+      isCurrent:
+          isPeriodOngoing(period) ||
+          (stillStudyingAtUI &&
+              isUniversitasIndonesia(institution) &&
+              (level ?? DegreeLevel.bachelor) == DegreeLevel.bachelor),
     );
   }
 

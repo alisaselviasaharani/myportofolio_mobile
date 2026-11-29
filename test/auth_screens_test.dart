@@ -79,7 +79,7 @@ void main() {
 
       await _tapButton(tester, 'Masuk');
 
-      expect(find.text('Email atau username tidak boleh kosong!'), findsOneWidget);
+      expect(find.text('Username tidak boleh kosong!'), findsOneWidget);
       expect(find.text('Kata sandi tidak boleh kosong!'), findsOneWidget);
     });
 
@@ -121,9 +121,26 @@ void main() {
       await _type(tester, 'passwordField', 'salah-salah');
       await _tapButton(tester, 'Masuk');
 
-      expect(find.text('Email/username atau kata sandi salah.'), findsOneWidget);
+      expect(find.text('Username atau kata sandi salah.'), findsOneWidget);
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(auth.isLoggedIn, isFalse);
+    });
+
+    testWidgets('gagal dengan isian email: menyarankan memakai username', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        const LoginScreen(),
+        server: MockClient((_) async => http.Response('{}', 400)),
+      );
+
+      await _type(tester, 'usernameField', 'alisa@mail.com');
+      await _type(tester, 'passwordField', 'apapun123');
+      await _tapButton(tester, 'Masuk');
+
+      expect(find.textContaining('bukan email'), findsOneWidget);
+      expect(find.byType(LoginScreen), findsOneWidget);
     });
 
     testWidgets('kata sandi bisa ditampilkan lewat tombol mata', (
