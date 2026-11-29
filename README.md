@@ -1,5 +1,7 @@
 # MyPortfolio Mobile
 
+[![CI](https://github.com/alisaselviasaharani/myportofolio_mobile/actions/workflows/main.yaml/badge.svg?branch=main)](https://github.com/alisaselviasaharani/myportofolio_mobile/actions/workflows/main.yaml)
+
 Aplikasi mobile Flutter untuk **portofolio pribadi**, pendamping website portofolio Django (repositori terpisah). Dikembangkan bertahap mengikuti Tutorial dan Individual Assignment mingguan mata kuliah Pemrograman Berbasis Platform (CSGE602022), Fasilkom UI.
 
 | | |
@@ -12,6 +14,9 @@ Aplikasi mobile Flutter untuk **portofolio pribadi**, pendamping website portofo
 
 - [Flutter SDK](https://docs.flutter.dev/get-started/install) (channel stable). Dart sudah termasuk.
 - Git.
+- Backend Django REST Framework:
+  - Repositori backend: <https://github.com/alisaselviasaharani/myportofolio>
+  - URL API ter-deploy (PWS): <https://alisa-selvia-myportofolio.pws.cs.ui.ac.id> (contoh endpoint: `https://alisa-selvia-myportofolio.pws.cs.ui.ac.id/api/v1/experience/`)
 - Salah satu target untuk menjalankan aplikasi: Chrome (web), emulator Android, atau perangkat fisik.
 - Editor, misalnya VS Code (ekstensi Flutter) atau Android Studio.
 
@@ -30,17 +35,34 @@ Aplikasi mobile Flutter untuk **portofolio pribadi**, pendamping website portofo
    ```bash
    flutter pub get
    ```
-4. Jalankan aplikasi:
+4. Generate kode `json_serializable`. Berkas `*.g.dart` tidak di-commit, jadi perintah ini **wajib** dijalankan setelah clone dan setiap kali model diubah:
    ```bash
-   flutter run -d chrome        # web
-   flutter devices              # lihat daftar emulator/perangkat
-   flutter run -d <id-perangkat>
+   dart run build_runner build --delete-conflicting-outputs
    ```
-5. Cek kualitas kode dan jalankan test:
+5. Jalankan aplikasi. Bawaannya aplikasi memakai backend ter-deploy di PWS (`https://alisa-selvia-myportofolio.pws.cs.ui.ac.id`), jadi bisa langsung dicoba tanpa menjalankan Django. Untuk backend lokal (`python manage.py runserver` di repositori backend), timpa URL lewat `--dart-define=API_BASE_URL=...`:
+
+   | Target | Perintah |
+   | --- | --- |
+   | Backend ter-deploy (Chrome) | `flutter run -d chrome` |
+   | Backend ter-deploy (emulator/perangkat) | `flutter run` |
+   | Chrome + Django lokal | `flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000` |
+   | Emulator Android + Django lokal | `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000` |
+   | Perangkat Android fisik (USB) + Django lokal | `adb reverse tcp:8000 tcp:8000` lalu `flutter run --dart-define=API_BASE_URL=http://localhost:8000` |
+
+   Build APK ke backend ter-deploy:
    ```bash
+   flutter build apk --release --dart-define=API_BASE_URL=https://alisa-selvia-myportofolio.pws.cs.ui.ac.id
+   ```
+6. Cek kualitas kode dan jalankan test:
+   ```bash
+   dart format .
    flutter analyze              # harapan: No issues found!
    flutter test
    ```
+
+**Akun uji (untuk verifikasi end-to-end):** username `<ISI_USERNAME>`, password `<ISI_PASSWORD>`. Akun lain bisa dibuat lewat `python manage.py createsuperuser` di backend lokal.
+
+**CI/CD:** workflow `.github/workflows/main.yaml` punya dua job. `build` (`very_good_workflows`) menjalankan `build_runner`, `dart format`, `flutter analyze`, dan `flutter test`. `build_apk` berjalan setelah `build` sukses, membangun APK release, dan mengunggahnya sebagai artefak `app-release-apk` (bisa diunduh dari ringkasan eksekusi di tab Actions). Variabel repositori `API_BASE_URL` diatur di *Settings > Secrets and variables > Actions > Variables*.
 
 Tips saat aplikasi berjalan: `r` hot reload, `R` hot restart, `q` berhenti. Setelah mengubah `pubspec.yaml` atau menambah aset, hentikan aplikasi lalu jalankan `flutter run` lagi.
 
@@ -48,9 +70,18 @@ Tips saat aplikasi berjalan: `r` hot reload, `R` hot restart, `q` berhenti. Sete
 
 ```
 lib/
-├── main.dart    # bootstrap: MyApp + MaterialApp
-└── menu.dart    # MyHomePage, InfoCard, ItemCard, ItemHomepage
-test/widget_test.dart   # widget test
+├── main.dart       # bootstrap: MultiProvider (ApiClient, AuthState, ...) + MaterialApp
+├── config.dart     # apiBaseUrl (--dart-define=API_BASE_URL) dan konfigurasi lain
+├── models/         # Experience (@JsonSerializable, *.g.dart di-ignore), Education, Achievement, ...
+├── services/       # api_client.dart, auth_state.dart, app_settings.dart, ...
+├── screens/        # menu, *_list_screen, *_detail_screen, *_form, login, register, ...
+├── widgets/        # left_drawer, auth_guard (ensureLoggedIn), kartu dan komponen form
+├── utils/          # validators.dart, period_format.dart, ...
+├── theme/          # ocean_theme.dart
+├── data/           # portfolio_store.dart
+└── l10n/           # app_strings.dart
+test/               # unit dan widget test
+.github/workflows/main.yaml   # CI/CD (very_good_workflows + build APK)
 ```
 
 ## Alur Git
@@ -73,6 +104,8 @@ Tautan yang dikumpulkan adalah commit terakhir pada branch `main`.
 | [Tugas 7](https://pbp.cs.ui.ac.id/assignments/individual/tugas-7.html) | Basic Flutter | Identitas sendiri, 3 tombol berwarna unik, SnackBar, tampilan responsif, widget test |
 | [Tutorial 09](https://pbp.cs.ui.ac.id/tutorial/tutorial-9.html) | Flutter Navigation, Layouts, Forms, and Input Elements | Drawer (left_drawer.dart), halaman form tambah item (itemlist_form.dart) dengan TextFormField dan validasi, navigasi Navigator.push/pushReplacement, showDialog untuk menampilkan data hasil input, refactor file ke folder screens/ dan widgets/ |
 | [Tugas 8](https://pbp.cs.ui.ac.id/assignments/individual/tugas-8.html) | Flutter Navigation, Layouts, Forms, and Input Elements | Drawer dengan navigasi ke halaman utama dan halaman form, form tambah item dengan validasi, tombol Tambah Item mengarah ke form, Navigator.push/pushReplacement, dan showDialog untuk data tersimpan |
+| [Tutorial 10](https://pbp.cs.ui.ac.id/tutorial/tutorial-10.html) | Flutter Backend Integration, Authentication, and CI/CD | Token auth dan CORS di DRF, model `@JsonSerializable`, `ApiClient` (http), `FutureBuilder` + `RefreshIndicator`, `AuthState` + `MultiProvider`, `ensureLoggedIn`, GitHub Actions (`very_good_workflows` + APK) |
+| [Tugas 9](https://pbp.cs.ui.ac.id/assignments/individual/tugas-9.html) | Flutter Backend Integration, Authentication, and CI/CD | Integrasi **Experience, Education, dan Achievement** dengan DRF: GET daftar + detail (publik), POST/PATCH/DELETE dengan token, penanganan `ApiException` (401 logout lalu login ulang), CI hijau dan artefak `app-release-apk` |
 
 ## Tugas 7
 
@@ -232,3 +265,35 @@ Alur dan struktur:
 Dalam Tugas 8, saya menggunakan Claude sebagai alat bantu untuk memahami dan menerapkan konsep Flutter seperti Navigator.push(), Navigator.pushReplacement(), Navigator.pop(), Drawer, Form, GlobalKey<FormState>, validator, dan showDialog(). Claude juga digunakan untuk membantu proses pengembangan halaman formulir Education dan Achievement, memberikan saran terkait tata letak dan desain antarmuka, serta membantu proses debugging, mencari penyebab error, dan memperbaiki kode program. Meskipun menggunakan AI sebagai alat bantu, saya tetap mempelajari, memeriksa, menyesuaikan, dan menguji setiap kode atau saran yang diberikan, termasuk menjalankan sendiri flutter analyze dan flutter test, agar sesuai dengan kebutuhan proyek dan pemahaman saya.
 
 Link log chat AI: https://claude.ai/share/680c0840-af01-4534-9371-666993665b07
+
+### Assignment 9
+
+1. **Kenapa pakai `@JsonSerializable(fieldRename: FieldRename.snake)` dan `@JsonKey(includeToJson: false)`, bukan `Map<String, dynamic>` mentah?**
+
+   Kalau pakai `Map` mentah, setiap widget harus nulis sendiri key JSON-nya sebagai string. Kalau typo, Dart nggak protes pas compile, errornya baru muncul pas jalan. Dengan `json_serializable`, kode `fromJson`/`toJson` dibikinin `build_runner` dari satu class bertipe, jadi cuma ada satu tempat yang mendefinisikan bentuk datanya.
+
+   Di model `Experience` saya, nama field Dart beda dengan field DRF: `position` jadi `title`, `company` jadi `institution`, `type` jadi `category`, dan `link` jadi `website`. Pemetaannya saya tulis sekali pakai `@JsonKey(name: ...)`. `fieldRename: FieldRename.snake` memastikan field bernama camelCase otomatis jadi snake_case (di `Experience` kebanyakan nama sudah satu kata, jadi yang bekerja di sini terutama `name:`). `includeToJson: false` di `id` karena UUID dibuat Django, jadi nggak ikut terkirim pas POST.
+
+   Bug yang dicegah: kalau saya nulis manual `{'position': ..., 'company': ...}` di widget, DRF bakal bales `400 Bad Request` ("title: This field is required") dan data nggak kesimpen, padahal di Flutter kelihatannya benar. Dengan model ber-anotasi, key yang dikirim pasti `title` dan `institution`. Lalu `@JsonKey(defaultValue: '')` di `period` dan `link` mencegah crash `type 'Null' is not a subtype of type 'String'` kalau API balikin `null`.
+
+2. **Kenapa `Future` di `FutureBuilder` dibuat di `initState()`, dan kenapa `ApiClient` lempar `ApiException`, bukan return `null`?**
+
+   `build()` bisa kepanggil berkali-kali (pas `setState`, layar diputar, keyboard muncul). Kalau `getExperiences()` ditaruh di `build()`, tiap rebuild bikin `Future` baru dan kirim request HTTP lagi, jadi tampilan balik ke loading terus, boros jaringan, dan bisa muter-muter. Di `initState()`, `Future` dibuat sekali dan disimpan di variabel, jadi `FutureBuilder` memantau `Future` yang sama sampai saya ganti sendiri lewat `_reload` (tombol "Coba lagi" atau tarik untuk refresh).
+
+   Kalau `ApiClient` return `null` untuk respons bukan 2xx, kita nggak tau salahnya di mana: 401, 400, 500, atau datanya memang kosong, semuanya kelihatan sama, dan gampang lupa ngecek `null`. `ApiException` bawa `statusCode` dan `message`, jadi errornya nggak bisa diabaikan. `FutureBuilder` menampilkannya lewat `snapshot.hasError` dengan tombol Retry, dan di form dibedakan: 401 berarti logout lalu minta login ulang, status lain tampil `SnackBar`, dan error koneksi punya pesan sendiri.
+
+3. **`SessionAuthentication` vs `TokenAuthentication`, dan kenapa dua-duanya tetap aktif?**
+
+   `SessionAuthentication` menyimpan sesi di server dan browser mengirim cookie `sessionid` otomatis. Karena otomatis, request yang mengubah data butuh token CSRF, jadi ini memang dirancang untuk browser. `TokenAuthentication` mengirim header `Authorization: Token <key>` secara eksplisit dari klien. Aplikasi mobile nggak punya cookie jar seperti browser, jadi token saya pegang di `AuthState` dan saya tempel manual ke header tiap request, sehingga CSRF nggak relevan. Token ada di memori, dan kalau pengguna mencentang "Ingat saya", token juga disimpan di `SharedPreferences` lalu dipulihkan lewat `restore()` saat aplikasi dibuka lagi. Pas logout, token dicabut di server (`/api/v1/auth/logout/`), dihapus dari memori dan penyimpanan lokal. Request tanpa token valid dibales `401`.
+
+   `SessionAuthentication` tetap aktif karena website Django (login form, admin, browsable API) masih pakai cookie/sesi. `TokenAuthentication` ditaruh duluan di `DEFAULT_AUTHENTICATION_CLASSES` supaya klien mobile yang belum login dapat `401`, bukan `403` dari `SessionAuthentication`. Jadi satu backend melayani web dan mobile sekaligus.
+
+4. **Peran job `build` dan `build_apk`, dan kenapa `*.g.dart` masuk `.gitignore`.**
+
+   Job `build` memanggil workflow `flutter_package.yml` dari `very_good_workflows`. Di balik layar kurang lebih: checkout, install Flutter, `flutter pub get`, menjalankan perintah `setup` dari saya (`dart run build_runner build --delete-conflicting-outputs`), cek format (`dart format`), analisis statis (`flutter analyze`), `flutter test` dengan coverage (`**/*.g.dart` dikecualikan), lalu cek `min_coverage`. Saya set `min_coverage: 0` sesuai tutorial supaya pipeline nggak gagal karena ambang coverage. Job `build_apk` adalah bagian CD: hanya jalan kalau `build` sukses (`needs: build`), lalu `pub get`, `build_runner`, menyiapkan keystore (kalau secret ada), `flutter build apk --release` dengan `--dart-define=API_BASE_URL=...`, dan upload `app-release.apk` sebagai artefak `app-release-apk`.
+
+   `*.g.dart` adalah file hasil generate dari model, bukan kode tulisan saya. Kalau di-commit, file itu bisa usang kalau saya lupa generate ulang setelah ngubah model, bikin diff dan konflik merge berisik, dan repo membengkak. CI nggak butuh file itu ada di Git karena step `build_runner` selalu membuatnya ulang dari kode terbaru sebelum analisis dan build, jadi pasti sinkron. Setelah clone di lokal, tinggal jalankan `dart run build_runner build --delete-conflicting-outputs`.
+
+## AI Disclosure
+
+**Alat:** Claude (Anthropic) lewat claude.ai.
