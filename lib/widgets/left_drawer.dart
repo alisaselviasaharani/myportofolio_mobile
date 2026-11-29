@@ -1,13 +1,18 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/screens/about_page.dart';
 import 'package:myportofolio_mobile/screens/achievement_form.dart';
+import 'package:myportofolio_mobile/screens/achievement_list_screen.dart';
 import 'package:myportofolio_mobile/screens/contact_page.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
+import 'package:myportofolio_mobile/screens/settings_screen.dart';
 import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/skills_page.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
+import 'package:myportofolio_mobile/utils/logout.dart';
 import 'package:myportofolio_mobile/utils/snackbar.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/widgets/illustrations.dart';
@@ -18,11 +23,15 @@ import 'package:provider/provider.dart';
 enum DrawerDestination {
   home,
   education,
+  educationList,
   experience,
   certification,
+  certificationList,
   experienceList,
   skills,
   contact,
+  about,
+  settings,
 }
 
 /// Drawer navigasi yang dipakai bersama oleh semua halaman.
@@ -42,12 +51,6 @@ class LeftDrawer extends StatelessWidget {
     );
   }
 
-  /// Menu yang halamannya belum dibuat: tutup drawer lalu tampilkan info.
-  void _comingSoon(BuildContext context, String label) {
-    showInfoSnackBar(context, '$label akan hadir di tahap berikutnya.');
-    Navigator.pop(context);
-  }
-
   /// Add Experience dilindungi login: jika belum login, buka LoginScreen dulu.
   Future<void> _goProtected(BuildContext context, Widget page) async {
     final loggedIn = await ensureLoggedIn(context);
@@ -63,13 +66,9 @@ class LeftDrawer extends StatelessWidget {
     Navigator.pop(context);
   }
 
-  /// Logout: cabut token di server (apa pun hasilnya sesi lokal dibersihkan).
-  Future<void> _logout(BuildContext context) async {
-    await context.read<AuthState>().logout();
-    if (!context.mounted) return;
-    showInfoSnackBar(context, 'Berhasil logout.');
-    Navigator.pop(context);
-  }
+  /// Logout: cabut token di server (apa pun hasilnya sesi lokal dibersihkan),
+  /// lalu kembali ke halaman Login.
+  Future<void> _logout(BuildContext context) => logoutAndShowLogin(context);
 
   @override
   Widget build(BuildContext context) {
@@ -100,10 +99,22 @@ class LeftDrawer extends StatelessWidget {
                   onTap: () => _go(context, const EducationFormPage()),
                 ),
                 _DrawerTile(
+                  icon: Icons.history_edu_outlined,
+                  title: 'My Education',
+                  selected: selected == DrawerDestination.educationList,
+                  onTap: () => _go(context, const EducationListScreen()),
+                ),
+                _DrawerTile(
                   icon: Icons.work_history_outlined,
                   title: 'My Experience',
                   selected: selected == DrawerDestination.experienceList,
                   onTap: () => _go(context, const ExperienceListScreen()),
+                ),
+                _DrawerTile(
+                  icon: Icons.military_tech_outlined,
+                  title: 'My Certification',
+                  selected: selected == DrawerDestination.certificationList,
+                  onTap: () => _go(context, const AchievementListScreen()),
                 ),
                 _DrawerTile(
                   icon: Icons.work_outline,
@@ -137,14 +148,14 @@ class LeftDrawer extends StatelessWidget {
                 _DrawerTile(
                   icon: Icons.info_outline,
                   title: 'About',
-                  selected: false,
-                  onTap: () => _comingSoon(context, 'About'),
+                  selected: selected == DrawerDestination.about,
+                  onTap: () => _go(context, const AboutPage()),
                 ),
                 _DrawerTile(
                   icon: Icons.settings_outlined,
                   title: 'Settings',
-                  selected: false,
-                  onTap: () => _comingSoon(context, 'Settings'),
+                  selected: selected == DrawerDestination.settings,
+                  onTap: () => _go(context, const SettingsScreen()),
                 ),
                 if (isLoggedIn)
                   _DrawerTile(

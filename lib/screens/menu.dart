@@ -3,8 +3,10 @@ import 'package:myportofolio_mobile/data/portfolio_store.dart';
 import 'package:myportofolio_mobile/models/achievement.dart';
 import 'package:myportofolio_mobile/models/education.dart';
 import 'package:myportofolio_mobile/screens/achievement_form.dart';
+import 'package:myportofolio_mobile/screens/achievement_list_screen.dart';
 import 'package:myportofolio_mobile/screens/contact_page.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/skills_page.dart';
@@ -17,6 +19,7 @@ import 'package:myportofolio_mobile/widgets/experience_card.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/mascots.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
+import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:provider/provider.dart';
 
 /// Halaman utama aplikasi MyPortfolio.
@@ -36,6 +39,13 @@ class MyHomePage extends StatelessWidget {
       OceanColors.cardYellow,
       iconColor: const Color(0xFF3F3DA8),
       pageBuilder: (context) => const EducationFormPage(),
+    ),
+    ItemHomepage(
+      'My Education',
+      Icons.history_edu,
+      OceanColors.cardLavender,
+      iconColor: const Color(0xFF6C4FD8),
+      pageBuilder: (context) => const EducationListScreen(),
     ),
     ItemHomepage(
       'Add Experience',
@@ -81,6 +91,7 @@ class MyHomePage extends StatelessWidget {
     return Scaffold(
       // Latar laut tampil juga di balik gelombang header.
       extendBodyBehindAppBar: true,
+      extendBody: true,
       appBar: oceanAppBar(
         title: 'My Portfolio',
         centerTitle: true,
@@ -88,6 +99,7 @@ class MyHomePage extends StatelessWidget {
       ),
       // Drawer menu untuk navigasi antarhalaman.
       drawer: const LeftDrawer(selected: DrawerDestination.home),
+      bottomNavigationBar: const OceanBottomBar(homeSelected: true),
       body: OceanBackground(
         child: SingleChildScrollView(
           // Batasi lebar agar tampilan tetap proporsional di layar lebar.
@@ -99,7 +111,7 @@ class MyHomePage extends StatelessWidget {
                   16,
                   MediaQuery.paddingOf(context).top + oceanAppBarHeight + 26,
                   16,
-                  28,
+                  120,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -339,6 +351,12 @@ class _PortfolioSection extends StatelessWidget {
             iconColor: const Color(0xFF4A3FA8),
             title: 'Education',
             count: list.length,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const EducationListScreen(),
+              ),
+            ),
           ),
         ),
         ValueListenableBuilder<int>(
@@ -349,6 +367,12 @@ class _PortfolioSection extends StatelessWidget {
             iconColor: const Color(0xFF4A56C4),
             title: 'Experience',
             count: count,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const ExperienceListScreen(),
+              ),
+            ),
           ),
         ),
         ValueListenableBuilder<List<Achievement>>(
@@ -359,6 +383,12 @@ class _PortfolioSection extends StatelessWidget {
             iconColor: const Color(0xFF9A3FC4),
             title: 'Certifications',
             count: list.length,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const AchievementListScreen(),
+              ),
+            ),
           ),
         ),
       ],
@@ -373,6 +403,7 @@ class _PortfolioTile extends StatelessWidget {
     required this.iconColor,
     required this.title,
     required this.count,
+    this.onTap,
   });
 
   final IconData icon;
@@ -380,6 +411,9 @@ class _PortfolioTile extends StatelessWidget {
   final Color iconColor;
   final String title;
   final int count;
+
+  /// Aksi saat ditekan; `null` menampilkan SnackBar "akan hadir".
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -402,10 +436,12 @@ class _PortfolioTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => showInfoSnackBar(
-            context,
-            'Daftar $title akan hadir di tahap berikutnya.',
-          ),
+          onTap:
+              onTap ??
+              () => showInfoSnackBar(
+                context,
+                'Daftar $title akan hadir di tahap berikutnya.',
+              ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(

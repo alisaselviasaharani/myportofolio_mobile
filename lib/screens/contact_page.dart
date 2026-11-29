@@ -1,19 +1,55 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/config.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/utils/snackbar.dart';
 import 'package:myportofolio_mobile/utils/validators.dart';
 import 'package:myportofolio_mobile/widgets/illustrations.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
+import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/ocean_button.dart';
 import 'package:myportofolio_mobile/widgets/page_parts.dart';
-import 'package:myportofolio_mobile/widgets/summary_dialog.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+/// Membuka [uri] (mailto:) di aplikasi email. `true` jika berhasil dibuka.
+/// Dibuat sebagai tipe agar bisa diganti palsu di test.
+typedef EmailLauncher = Future<bool> Function(Uri uri);
+
+Future<bool> _launchEmailApp(Uri uri) =>
+    launchUrl(uri, mode: LaunchMode.externalApplication);
+
+/// Menyusun tautan `mailto:` ke [contactRecipientEmail] dengan subjek dan isi
+/// pesan sudah terisi. Spasi dan baris baru di-encode %20/%0A (bukan `+`)
+/// supaya tampil benar di Gmail.
+Uri buildContactMailto({
+  required String name,
+  required String email,
+  required String message,
+}) {
+  final subject = '[MyPortfolio] Pesan dari $name';
+  final body = 'Nama  : $name\nEmail : $email\n\nPesan:\n$message\n';
+  return Uri(
+    scheme: 'mailto',
+    path: contactRecipientEmail,
+    query:
+        'subject=${Uri.encodeComponent(subject)}'
+        '&body=${Uri.encodeComponent(body)}',
+  );
+}
 
 /// Halaman "Contact Me": daftar kontak (Email, LinkedIn, GitHub)
 /// dan formulir "Send Me a Message" (nama, email, pesan maks. 500 karakter).
+///
+/// Tombol kirim membuka aplikasi email di HP dengan pesan sudah terisi
+/// (tanpa server): pesan baru terkirim setelah pengguna menekan Kirim di sana.
 class ContactPage extends StatefulWidget {
-  const ContactPage({super.key});
+  const ContactPage({super.key, this.emailLauncher});
+
+  /// Pembuka aplikasi email. Bawaannya `url_launcher`; bisa diganti pada test.
+  final EmailLauncher? emailLauncher;
 
   @override
   State<ContactPage> createState() => _ContactPageState();
@@ -36,41 +72,46 @@ class _ContactPageState extends State<ContactPage> {
     super.dispose();
   }
 
-  /// Validasi dulu; dialog ringkasan hanya muncul jika semua isian valid.
-  void _submit() {
-    if (!_formKey.currentState!.validate()) {
+  bool _isSending = false;
+
+  /// Validasi, lalu buka aplikasi email dengan pesan terisi. Jika tidak ada
+  /// aplikasi email, pesan disalin ke clipboard agar bisa ditempel manual.
+  Future<void> _submit() async {
+    if (_isSending || !_formKey.currentState!.validate()) {
       return;
     }
-    showSummaryDialog(
-      context,
-      title: 'Message Sent!',
-      items: [
-        SummaryItem(
-          label: 'Nama Lengkap',
-          value: _nameController.text.trim(),
-          icon: Icons.person_outline,
-        ),
-        SummaryItem(
-          label: 'Email',
-          value: _emailController.text.trim(),
-          icon: Icons.mail_outline,
-        ),
-        SummaryItem(
-          label: 'Pesan',
-          value: _messageController.text.trim(),
-          icon: Icons.chat_bubble_outline,
-        ),
-      ],
-      onClosed: _resetForm,
-    );
-  }
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final message = _messageController.text.trim();
+    final uri = buildContactMailto(name: name, email: email, message: message);
 
-  void _resetForm() {
-    _formKey.currentState!.reset();
-    _nameController.clear();
-    _emailController.clear();
-    _messageController.clear();
-    setState(() {});
+    setState(() => _isSending = true);
+    var opened = false;
+    try {
+      opened = await (widget.emailLauncher ?? _launchEmailApp)(uri);
+    } catch (_) {
+      opened = false;
+    } finally {
+      if (mounted) setState(() => _isSending = false);
+    }
+    if (!mounted) return;
+
+    if (!opened) {
+      // Tidak di-await: di test (dan platform tanpa clipboard) panggilan ini
+      // bisa tidak pernah selesai, dan SnackBar tidak akan muncul.
+      unawaited(Clipboard.setData(ClipboardData(text: message)).catchError((_) {}));
+      showInfoSnackBar(
+        context,
+        'Tidak ada aplikasi email yang bisa dibuka. Pesanmu sudah disalin; '
+        'kirim manual ke $contactRecipientEmail.',
+        duration: const Duration(seconds: 8),
+      );
+      return;
+    }
+    showInfoSnackBar(
+      context,
+      'Aplikasi email dibuka. Tekan Kirim di sana untuk mengirim pesan.',
+    );
   }
 
   @override
@@ -78,12 +119,17 @@ class _ContactPageState extends State<ContactPage> {
     final top = MediaQuery.paddingOf(context).top + oceanAppBarHeight;
     return Scaffold(
       extendBodyBehindAppBar: true,
+      extendBody: true,
       appBar: oceanAppBar(
         title: 'My Portfolio',
         centerTitle: true,
         actions: const [OceanAvatarAction()],
       ),
       drawer: const LeftDrawer(selected: DrawerDestination.contact),
+      // Disembunyikan saat papan ketik terbuka agar tidak menutupi isian.
+      bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
+          ? null
+          : const OceanBottomBar(),
       body: OceanBackground(
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -91,7 +137,7 @@ class _ContactPageState extends State<ContactPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
               child: Padding(
-                padding: EdgeInsets.fromLTRB(16, top + 10, 16, 28),
+                padding: EdgeInsets.fromLTRB(16, top + 10, 16, 120),
                 child: Column(
                   children: [
                     const HeroBanner(
@@ -196,7 +242,7 @@ class _ContactPageState extends State<ContactPage> {
             ),
             const SizedBox(height: 12),
             OceanButton(
-              label: 'Kirim Pesan',
+              label: _isSending ? 'Membuka email...' : 'Kirim lewat Email',
               icon: Icons.send,
               onPressed: _submit,
             ),
@@ -230,7 +276,7 @@ class _ContactLinks extends StatelessWidget {
   static const List<_ContactItem> _items = [
     _ContactItem(
       name: 'Email',
-      value: 'alisa.saharani@ui.ac.id',
+      value: 'alisa.selvia@ui.ac.id',
       icon: Icons.mail,
       color: Color(0xFF2F80ED),
     ),

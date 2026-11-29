@@ -6,11 +6,15 @@ import 'package:myportofolio_mobile/models/education.dart';
 import 'package:myportofolio_mobile/screens/achievement_form.dart';
 import 'package:myportofolio_mobile/screens/contact_page.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/favorite_screen.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
+import 'package:myportofolio_mobile/screens/profile_screen.dart';
 import 'package:myportofolio_mobile/screens/skills_page.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/app_settings.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:provider/provider.dart';
@@ -18,6 +22,7 @@ import 'package:provider/provider.dart';
 /// Kartu aksi di beranda beserta halaman tujuannya.
 const List<(String, Type)> _cards = [
   ('Add Education', EducationFormPage),
+  ('My Education', EducationListScreen),
   ('Add Experience', ExperienceFormPage),
   ('Add Certification', AchievementFormPage),
   ('My Skills', SkillsPage),
@@ -54,6 +59,7 @@ Widget _withProviders(Widget child) {
     providers: [
       Provider.value(value: apiClient),
       ChangeNotifierProvider(create: (_) => AuthState(apiClient)),
+      ChangeNotifierProvider(create: (_) => AppSettings()),
     ],
     child: child,
   );
@@ -179,6 +185,19 @@ void main() {
     expect(find.text('0 items'), findsNWidgets(2));
   });
 
+  testWidgets('Tile Education di My Portfolio membuka daftar pendidikan', (
+    WidgetTester tester,
+  ) async {
+    _useTallScreen(tester);
+    await tester.pumpWidget(MyApp(apiClient: ApiClient()));
+
+    await tester.ensureVisible(find.text('Education'));
+    await tester.tap(find.text('Education'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EducationListScreen), findsOneWidget);
+  });
+
   group('Halaman Skills dan Contact', () {
     testWidgets('Skills menampilkan tiga bagian kemampuan', (tester) async {
       _useTallScreen(tester);
@@ -189,7 +208,9 @@ void main() {
         'Technical Skills',
         'Soft Skills',
         'Tools & Others',
-        'Flutter',
+        'Python',
+        'Java',
+        'Git',
         'Teamwork',
         'GitHub',
       ]) {
@@ -203,8 +224,8 @@ void main() {
       _useTallScreen(tester);
       await tester.pumpWidget(const MaterialApp(home: ContactPage()));
 
-      await tester.ensureVisible(find.text('Kirim Pesan'));
-      await tester.tap(find.text('Kirim Pesan'));
+      await tester.ensureVisible(find.text('Kirim lewat Email'));
+      await tester.tap(find.text('Kirim lewat Email'));
       await tester.pump();
       expect(find.text('Nama lengkap tidak boleh kosong!'), findsOneWidget);
       expect(find.text('Email tidak boleh kosong!'), findsOneWidget);
@@ -218,12 +239,7 @@ void main() {
       expect(find.text('Format email tidak valid!'), findsOneWidget);
     });
 
-    testWidgets('Contact mengirim pesan jika semua isian valid', (
-      tester,
-    ) async {
-      _useTallScreen(tester);
-      await tester.pumpWidget(const MaterialApp(home: ContactPage()));
-
+    Future<void> fillAndSend(WidgetTester tester) async {
       await tester.enterText(
         find.byKey(const Key('contactNameField')),
         'Alisa',
@@ -234,13 +250,53 @@ void main() {
       );
       await tester.enterText(
         find.byKey(const Key('contactMessageField')),
-        'Halo!',
+        'Halo, apa kabar?',
       );
-      await tester.ensureVisible(find.text('Kirim Pesan'));
-      await tester.tap(find.text('Kirim Pesan'));
+      await tester.ensureVisible(find.text('Kirim lewat Email'));
+      await tester.tap(find.text('Kirim lewat Email'));
       await tester.pumpAndSettle();
+    }
 
-      expect(find.text('Message Sent!'), findsOneWidget);
+    testWidgets('Contact membuka aplikasi email dengan pesan terisi', (
+      tester,
+    ) async {
+      _useTallScreen(tester);
+      final launched = <Uri>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ContactPage(
+            emailLauncher: (uri) async {
+              launched.add(uri);
+              return true;
+            },
+          ),
+        ),
+      );
+
+      await fillAndSend(tester);
+
+      expect(launched, hasLength(1));
+      final uri = launched.single;
+      expect(uri.scheme, 'mailto');
+      expect(uri.path, 'alisaselvias@gmail.com');
+      expect(uri.queryParameters['subject'], contains('Alisa'));
+      expect(uri.queryParameters['body'], contains('Halo, apa kabar?'));
+      expect(uri.queryParameters['body'], contains('alisa@ui.ac.id'));
+      expect(find.textContaining('Aplikasi email dibuka'), findsOneWidget);
+    });
+
+    testWidgets('Contact tanpa aplikasi email: pesan disalin, isian tetap', (
+      tester,
+    ) async {
+      _useTallScreen(tester);
+      await tester.pumpWidget(
+        MaterialApp(home: ContactPage(emailLauncher: (_) async => false)),
+      );
+
+      await fillAndSend(tester);
+
+      expect(find.textContaining('Tidak ada aplikasi email'), findsOneWidget);
+      expect(find.text('Halo, apa kabar?'), findsOneWidget);
     });
   });
 
@@ -271,6 +327,36 @@ void main() {
       await tester.tap(find.text('Add Education'));
       await tester.pumpAndSettle();
       expect(find.byType(EducationFormPage), findsOneWidget);
+    });
+
+    testWidgets('Tombol Portofolio membuka daftar pendidikan', (
+      WidgetTester tester,
+    ) async {
+      await pumpBar(tester);
+
+      await tester.tap(find.byTooltip('Portofolio'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EducationListScreen), findsOneWidget);
+    });
+
+    testWidgets('Tombol Favorit membuka halaman favorit', (
+      WidgetTester tester,
+    ) async {
+      await pumpBar(tester);
+
+      await tester.tap(find.byTooltip('Favorit'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FavoriteScreen), findsOneWidget);
+    });
+
+    testWidgets('Tombol Profil membuka halaman profil', (
+      WidgetTester tester,
+    ) async {
+      await pumpBar(tester);
+
+      await tester.tap(find.byTooltip('Profil'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfileScreen), findsOneWidget);
     });
 
     testWidgets('Tombol Beranda membuka halaman utama', (

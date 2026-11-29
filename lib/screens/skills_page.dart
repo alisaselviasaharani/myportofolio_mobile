@@ -4,6 +4,7 @@ import 'package:myportofolio_mobile/widgets/illustrations.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/mascots.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
+import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/page_parts.dart';
 
 /// Halaman "My Skills": maskot, lalu tiga kartu kemampuan
@@ -12,13 +13,8 @@ class SkillsPage extends StatelessWidget {
   const SkillsPage({super.key});
 
   static const List<_Skill> _technical = [
-    _Skill('Flutter', Icons.flutter_dash, Color(0xFF1E88E5)),
     _Skill('Python', null, Color(0xFF3776AB), badge: 'Py'),
     _Skill('Java', Icons.coffee, Color(0xFFE53935)),
-    _Skill('Django', null, Color(0xFF0C4B33), badge: 'dj'),
-    _Skill('HTML', null, Color(0xFFE44D26), badge: '5'),
-    _Skill('CSS', null, Color(0xFF1572B6), badge: '3'),
-    _Skill('JavaScript', null, Color(0xFFF0B800), badge: 'JS'),
     _Skill('Git', Icons.call_split, Color(0xFFF05033)),
   ];
 
@@ -37,7 +33,6 @@ class SkillsPage extends StatelessWidget {
     _Skill('GitHub', Icons.pets, Color(0xFF24292F)),
     _Skill('VS Code', Icons.code, Color(0xFF1E88E5)),
     _Skill('Figma', Icons.design_services, Color(0xFFF24E1E)),
-    _Skill('Trello', Icons.view_kanban, Color(0xFF0079BF)),
   ];
 
   @override
@@ -45,19 +40,21 @@ class SkillsPage extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top + oceanAppBarHeight;
     return Scaffold(
       extendBodyBehindAppBar: true,
+      extendBody: true,
       appBar: oceanAppBar(
         title: 'My Portfolio',
         centerTitle: true,
         actions: const [OceanAvatarAction()],
       ),
       drawer: const LeftDrawer(selected: DrawerDestination.skills),
+      bottomNavigationBar: const OceanBottomBar(),
       body: OceanBackground(
         child: SingleChildScrollView(
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
               child: Padding(
-                padding: EdgeInsets.fromLTRB(16, top + 10, 16, 28),
+                padding: EdgeInsets.fromLTRB(16, top + 10, 16, 120),
                 child: Column(
                   children: [
                     const HeroBanner(

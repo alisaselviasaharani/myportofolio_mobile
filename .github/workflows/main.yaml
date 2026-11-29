@@ -7,17 +7,35 @@ on:
   pull_request:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # CI: very_good_workflows menjalankan build_runner (setup), pemeriksaan
+  # format (dart format), analisis statis (flutter analyze), flutter test
+  # dengan coverage, lalu mengecek min_coverage.
   build:
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v2
+    with:
+      setup: dart run build_runner build --delete-conflicting-outputs
+      coverage_excludes: "**/*.g.dart"
+      min_coverage: 0
+      timeout_minutes: 15
+
+  # CD: membangun APK release dan mengunggahnya sebagai artefak yang bisa
+  # diunduh. Hanya berjalan jika job `build` sukses.
+  build_apk:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write # dipakai hanya untuk membuat GitHub Release pada tag v*
     env:
+      # Variabel repositori (Settings > Secrets and variables > Actions >
+      # Variables). Jika kosong, dipakai URL PWS bawaan di langkah build.
       API_BASE_URL: ${{ vars.API_BASE_URL }}
     steps:
       - uses: actions/checkout@v4
@@ -27,23 +45,36 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Versi Flutter/Dart
-        run: flutter --version
-
       - name: Install dependencies
         run: flutter pub get
 
       - name: Generate json_serializable files
         run: dart run build_runner build --delete-conflicting-outputs
 
-      - name: Analyze
-        run: flutter analyze --no-fatal-infos
-
-      - name: Test
-        run: flutter test
+      # Keystore tetap agar SHA-1 APK konsisten untuk "Masuk dengan Google".
+      # Opsional: tanpa secret ini, build memakai debug key (lihat
+      # android/app/build.gradle.kts) dan workflow tetap hijau.
+      - name: Siapkan keystore (opsional)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::notice::KEYSTORE_BASE64 belum diisi; APK memakai debug key."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.jks
+          {
+            echo "storeFile=release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          } > android/key.properties
 
       - name: Build release APK
-        run: flutter build apk --release --dart-define=API_BASE_URL="${API_BASE_URL:-http://10.0.2.2:8000}"
+        run: flutter build apk --release --dart-define=API_BASE_URL="${API_BASE_URL:-https://alisa-selvia-myportofolio.pws.cs.ui.ac.id}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

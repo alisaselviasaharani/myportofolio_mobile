@@ -1,21 +1,41 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/achievement_form.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/favorite_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
+import 'package:myportofolio_mobile/screens/profile_screen.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
-import 'package:myportofolio_mobile/utils/snackbar.dart';
 
-/// Bottom navigation bar bergaya laut: Beranda, Statistik, tombol tambah di
-/// tengah, Tersimpan, dan Profil.
+/// Bottom navigation bar mengambang bergaya laut: Beranda, Portofolio,
+/// tombol tambah di tengah, Favorit, dan Profil (dengan label di bawah ikon).
 ///
-/// Beranda membersihkan stack lalu membuka [MyHomePage]; tombol tengah
-/// membuka lembar pilihan form. Menu lain masih placeholder.
+/// Beranda membersihkan stack lalu membuka [MyHomePage]; Portofolio,
+/// Favorit, dan Profil membuka [EducationListScreen], [FavoriteScreen], dan
+/// [ProfileScreen]; tombol tengah membuka lembar pilihan form.
+/// Pasang pada `Scaffold` dengan `extendBody: true` agar latar laut terlihat
+/// di sekitar bar.
 class OceanBottomBar extends StatelessWidget {
-  const OceanBottomBar({super.key, this.homeSelected = false});
+  const OceanBottomBar({
+    super.key,
+    this.homeSelected = false,
+    this.portfolioSelected = false,
+    this.favoriteSelected = false,
+    this.profileSelected = false,
+  });
 
-  /// `true` jika bar dipasang di halaman utama (ikon Beranda aktif).
+  /// `true` jika bar dipasang di halaman utama (Beranda aktif).
   final bool homeSelected;
+
+  /// `true` jika bar dipasang di halaman portofolio (Portofolio aktif, ungu).
+  final bool portfolioSelected;
+
+  /// `true` jika bar dipasang di halaman Favorit.
+  final bool favoriteSelected;
+
+  /// `true` jika bar dipasang di halaman Profil.
+  final bool profileSelected;
 
   void _goHome(BuildContext context) {
     if (homeSelected) {
@@ -25,6 +45,16 @@ class OceanBottomBar extends StatelessWidget {
       context,
       MaterialPageRoute(builder: (context) => MyHomePage()),
       (route) => false,
+    );
+  }
+
+  /// Membuka [page] dari menu bar. Stack dikembalikan ke beranda terlebih
+  /// dulu agar tombol kembali tetap masuk akal dan stack tidak menumpuk.
+  void _openPage(BuildContext context, Widget page) {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => page),
+      (route) => route.isFirst,
     );
   }
 
@@ -67,7 +97,7 @@ class OceanBottomBar extends StatelessWidget {
               ),
               ListTile(
                 leading: const Icon(Icons.emoji_events_outlined),
-                title: const Text('Add Achievement'),
+                title: const Text('Add Certification'),
                 onTap: () => open(const AchievementFormPage()),
               ),
               const SizedBox(height: 8),
@@ -78,55 +108,64 @@ class OceanBottomBar extends StatelessWidget {
     );
   }
 
-  void _comingSoon(BuildContext context, String label) {
-    showInfoSnackBar(context, '$label akan hadir di tahap berikutnya.');
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      elevation: 12,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 64,
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+        child: Container(
+          height: 72,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.9),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: Colors.white),
+            boxShadow: [
+              BoxShadow(
+                color: OceanColors.deep.withValues(alpha: 0.18),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _BarIcon(
-                icon: homeSelected ? Icons.home : Icons.home_outlined,
-                tooltip: 'Beranda',
-                selected: homeSelected,
-                onPressed: () => _goHome(context),
-              ),
-              _BarIcon(
-                icon: Icons.bar_chart,
-                tooltip: 'Statistik',
-                onPressed: () => _comingSoon(context, 'Statistik'),
-              ),
-              IconButton.filled(
-                tooltip: 'Tambah',
-                icon: const Icon(Icons.add),
-                style: IconButton.styleFrom(
-                  backgroundColor: OceanColors.seaGreen,
-                  foregroundColor: Colors.white,
-                  fixedSize: const Size(50, 50),
+              Expanded(
+                child: _BarItem(
+                  icon: homeSelected ? Icons.home : Icons.home_outlined,
+                  label: 'Beranda',
+                  selected: homeSelected,
+                  onTap: () => _goHome(context),
                 ),
-                onPressed: () => _showAddSheet(context),
               ),
-              _BarIcon(
-                icon: Icons.bookmark_border,
-                tooltip: 'Tersimpan',
-                onPressed: () => _comingSoon(context, 'Tersimpan'),
+              Expanded(
+                child: _BarItem(
+                  icon: Icons.auto_stories_outlined,
+                  label: 'Portofolio',
+                  selected: portfolioSelected,
+                  onTap: () => _openPage(context, const EducationListScreen()),
+                ),
               ),
-              _BarIcon(
-                icon: Icons.person_outline,
-                tooltip: 'Profil',
-                onPressed: () => _comingSoon(context, 'Profil'),
+              Expanded(
+                child: Center(
+                  child: _AddButton(onTap: () => _showAddSheet(context)),
+                ),
+              ),
+              Expanded(
+                child: _BarItem(
+                  icon: favoriteSelected ? Icons.star : Icons.star_border,
+                  label: 'Favorit',
+                  selected: favoriteSelected,
+                  onTap: () => _openPage(context, const FavoriteScreen()),
+                ),
+              ),
+              Expanded(
+                child: _BarItem(
+                  icon: profileSelected ? Icons.person : Icons.person_outline,
+                  label: 'Profil',
+                  selected: profileSelected,
+                  onTap: () => _openPage(context, const ProfileScreen()),
+                ),
               ),
             ],
           ),
@@ -136,25 +175,82 @@ class OceanBottomBar extends StatelessWidget {
   }
 }
 
-class _BarIcon extends StatelessWidget {
-  const _BarIcon({
+class _BarItem extends StatelessWidget {
+  const _BarItem({
     required this.icon,
-    required this.tooltip,
-    required this.onPressed,
+    required this.label,
+    required this.onTap,
     this.selected = false,
   });
 
   final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
+  final String label;
+  final VoidCallback onTap;
   final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: tooltip,
-      icon: Icon(icon, color: selected ? OceanColors.deep : Colors.black45),
-      onPressed: onPressed,
+    final color = selected ? OceanColors.purpleSelected : OceanColors.navy;
+    return Tooltip(
+      message: label,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Tambah',
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 58,
+          height: 58,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [OceanColors.teal, OceanColors.deep],
+            ),
+            border: Border.all(color: Colors.white, width: 3),
+            boxShadow: [
+              BoxShadow(
+                color: OceanColors.deep.withValues(alpha: 0.4),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: const Icon(Icons.add, color: Colors.white, size: 34),
+        ),
+      ),
     );
   }
 }
