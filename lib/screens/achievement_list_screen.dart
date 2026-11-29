@@ -17,7 +17,7 @@ import 'package:provider/provider.dart';
 /// dan tombol "Tambah".
 ///
 /// Datanya diambil dari backend Django lewat [ApiClient.getAchievements].
-/// Future dibuat di `initState()`; tarik ke bawah atau tekan "Coba lagi"
+/// Future dibuat di `initState()`; tarik ke bawah atau tekan "Retry"
 /// untuk memuat ulang, dan daftar dimuat ulang setelah kembali dari form.
 class AchievementListScreen extends StatefulWidget {
   const AchievementListScreen({super.key});

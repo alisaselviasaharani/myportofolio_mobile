@@ -222,7 +222,7 @@ class PortfolioErrorState extends StatelessWidget {
               key: const Key('retryButton'),
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Coba lagi'),
+              label: const Text('Retry'),
             ),
           ],
         ),

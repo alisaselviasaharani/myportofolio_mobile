@@ -91,6 +91,53 @@ void main() {
         throwsA(isA<ApiException>().having((e) => e.statusCode, 'code', 400)),
       );
     });
+
+    test('createExperience dengan token tidak valid melempar 401', () async {
+      final client = _clientWith(
+        (request) async => http.Response('{"detail":"Invalid token."}', 401),
+      );
+      expect(
+        () => client.createExperience(
+          const Experience(
+            position: 'Baru',
+            company: 'PT Contoh',
+            description: 'Deskripsi',
+            type: 'Full-time',
+          ),
+          token: 'salah',
+        ),
+        throwsA(isA<ApiException>().having((e) => e.statusCode, 'code', 401)),
+      );
+    });
+
+    test('updateExperience mengirim PATCH ke /<id>/ dengan token', () async {
+      final client = _clientWith((request) async {
+        expect(request.method, 'PATCH');
+        expect(
+          request.url.path,
+          '/api/v1/experience/3f2b8c1e-0000-0000-0000-000000000001/',
+        );
+        expect(request.headers['Authorization'], 'Token abc123');
+        return http.Response(jsonEncode(_experienceJson), 200);
+      });
+      final updated = await client.updateExperience(
+        Experience.fromJson(_experienceJson),
+        token: 'abc123',
+      );
+      expect(updated.position, 'Backend Intern');
+    });
+
+    test('deleteExperience mengirim DELETE dan menerima 204', () async {
+      final client = _clientWith((request) async {
+        expect(request.method, 'DELETE');
+        expect(request.headers['Authorization'], 'Token abc123');
+        return http.Response('', 204);
+      });
+      await client.deleteExperience(
+        Experience.fromJson(_experienceJson),
+        token: 'abc123',
+      );
+    });
   });
 
   group('AuthState', () {

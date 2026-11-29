@@ -18,7 +18,7 @@ import 'package:provider/provider.dart';
 /// Datanya diambil dari backend Django lewat [ApiClient.getExperiences].
 /// Future dibuat di `initState()` (bukan di `build()`) agar permintaan HTTP
 /// tidak dikirim ulang setiap widget dibangun ulang. Tarik ke bawah atau
-/// tekan "Coba lagi" untuk memuat ulang; daftar juga dimuat ulang otomatis
+/// tekan "Retry" untuk memuat ulang; daftar juga dimuat ulang otomatis
 /// setelah kembali dari form Tambah.
 class ExperienceListScreen extends StatefulWidget {
   const ExperienceListScreen({super.key});

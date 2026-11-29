@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/data/portfolio_store.dart';
+import 'package:myportofolio_mobile/models/user_profile.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/utils/snackbar.dart';
@@ -9,22 +11,108 @@ import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/ocean_button.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman "Profil": foto dan identitas pemilik portofolio, ringkasan jumlah
-/// data (dari [PortfolioStore]), dan tombol Login/Logout sesuai [AuthState].
-class ProfileScreen extends StatelessWidget {
+/// Halaman "Profil": identitas akun yang sedang login (diambil dari
+/// `GET /api/v1/auth/me/`), ringkasan jumlah data (dari [PortfolioStore]),
+/// dan tombol Login/Logout sesuai [AuthState].
+///
+/// Saat belum login, kartu identitas meminta pengguna login. Saat token
+/// berubah (login atau logout), profil dimuat ulang atau dikosongkan.
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
-  Future<void> _toggleAuth(BuildContext context, bool isLoggedIn) async {
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  late final AuthState _auth;
+  String? _loadedToken;
+  UserProfile? _profile;
+  bool _loading = false;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _auth = context.read<AuthState>();
+    _auth.addListener(_onAuthChanged);
+    final token = _auth.token;
+    _loadedToken = token;
+    if (token != null) {
+      _loading = true;
+      _fetch(token);
+    }
+  }
+
+  @override
+  void dispose() {
+    _auth.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  /// Memuat ulang profil jika token berubah (login/logout).
+  void _onAuthChanged() {
+    final token = _auth.token;
+    if (token == _loadedToken) {
+      return;
+    }
+    _loadedToken = token;
+    setState(() {
+      _profile = null;
+      _failed = false;
+      _loading = token != null;
+    });
+    if (token != null) {
+      _fetch(token);
+    }
+  }
+
+  Future<void> _fetch(String token) async {
+    final api = context.read<ApiClient>();
+    try {
+      final profile = await api.getProfile(token: token);
+      if (!mounted || _loadedToken != token) {
+        return;
+      }
+      setState(() {
+        _profile = profile;
+        _loading = false;
+        _failed = false;
+      });
+    } catch (_) {
+      if (!mounted || _loadedToken != token) {
+        return;
+      }
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
+    }
+  }
+
+  void _retry() {
+    final token = _loadedToken;
+    if (token == null) {
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    _fetch(token);
+  }
+
+  Future<void> _toggleAuth(bool isLoggedIn) async {
     if (isLoggedIn) {
-      await context.read<AuthState>().logout();
-      if (!context.mounted) {
+      await _auth.logout();
+      if (!mounted) {
         return;
       }
       showInfoSnackBar(context, 'Berhasil logout.');
       return;
     }
     final loggedIn = await ensureLoggedIn(context);
-    if (loggedIn && context.mounted) {
+    if (loggedIn && mounted) {
       showInfoSnackBar(context, 'Berhasil login.');
     }
   }
@@ -48,7 +136,13 @@ class ProfileScreen extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(16, top + 14, 16, 130),
                 child: Column(
                   children: [
-                    const _IdentityCard(),
+                    _IdentityCard(
+                      isLoggedIn: isLoggedIn,
+                      profile: _profile,
+                      loading: _loading,
+                      failed: _failed,
+                      onRetry: _retry,
+                    ),
                     const SizedBox(height: 14),
                     ListenableBuilder(
                       listenable: Listenable.merge([
@@ -107,7 +201,7 @@ class ProfileScreen extends StatelessWidget {
                       child: OceanButton(
                         label: isLoggedIn ? 'Logout' : 'Login',
                         icon: isLoggedIn ? Icons.logout : Icons.login,
-                        onPressed: () => _toggleAuth(context, isLoggedIn),
+                        onPressed: () => _toggleAuth(isLoggedIn),
                       ),
                     ),
                   ],
@@ -122,7 +216,116 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _IdentityCard extends StatelessWidget {
-  const _IdentityCard();
+  const _IdentityCard({
+    required this.isLoggedIn,
+    required this.profile,
+    required this.loading,
+    required this.failed,
+    required this.onRetry,
+  });
+
+  final bool isLoggedIn;
+  final UserProfile? profile;
+  final bool loading;
+  final bool failed;
+  final VoidCallback onRetry;
+
+  /// Huruf pertama nama untuk avatar, atau `?` jika nama kosong.
+  static String _initial(UserProfile profile) {
+    final name = profile.displayName.trim();
+    return name.isEmpty ? '?' : name.substring(0, 1).toUpperCase();
+  }
+
+  Widget _avatar(Widget child) {
+    return CircleAvatar(
+      radius: 48,
+      backgroundColor: OceanColors.courseChip,
+      child: child,
+    );
+  }
+
+  List<Widget> _content() {
+    final profile = this.profile;
+    if (!isLoggedIn) {
+      return [
+        _avatar(
+          const Icon(Icons.person_outline, size: 48, color: OceanColors.navy),
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          'Belum login',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: OceanColors.navy,
+          ),
+        ),
+        const Text(
+          'Login untuk melihat profil akunmu.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 15, color: OceanColors.navy),
+        ),
+      ];
+    }
+    if (profile == null) {
+      return [
+        _avatar(
+          const Icon(Icons.person_outline, size: 48, color: OceanColors.navy),
+        ),
+        const SizedBox(height: 12),
+        if (loading)
+          const CircularProgressIndicator()
+        else if (failed) ...[
+          const Text(
+            'Gagal memuat profil.',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: OceanColors.navy,
+            ),
+          ),
+          TextButton.icon(
+            key: const Key('retryProfileButton'),
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Retry'),
+          ),
+        ],
+      ];
+    }
+    return [
+      _avatar(
+        Text(
+          _initial(profile),
+          style: const TextStyle(
+            fontSize: 40,
+            fontWeight: FontWeight.w800,
+            color: OceanColors.navy,
+          ),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Text(
+        profile.displayName,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+          color: OceanColors.navy,
+        ),
+      ),
+      Text(
+        '@${profile.username}',
+        style: const TextStyle(fontSize: 15, color: OceanColors.navy),
+      ),
+      const SizedBox(height: 14),
+      _InfoLine(label: 'Username', value: profile.username),
+      _InfoLine(
+        label: 'Email',
+        value: profile.email.isEmpty ? '-' : profile.email,
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -148,36 +351,7 @@ class _IdentityCard extends StatelessWidget {
           ),
         ],
       ),
-      child: const Column(
-        children: [
-          CircleAvatar(
-            radius: 52,
-            backgroundColor: Colors.white,
-            child: CircleAvatar(
-              radius: 48,
-              backgroundImage: AssetImage('assets/images/alisa.png'),
-            ),
-          ),
-          SizedBox(height: 12),
-          Text(
-            'Alisa Selvia Saharani',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: OceanColors.navy,
-            ),
-          ),
-          Text(
-            'Computer Science Student',
-            style: TextStyle(fontSize: 15, color: OceanColors.navy),
-          ),
-          SizedBox(height: 14),
-          _InfoLine(label: 'NPM', value: '2506618433'),
-          _InfoLine(label: 'Kelas', value: 'PBP D'),
-          _InfoLine(label: 'Kampus', value: 'Universitas Indonesia'),
-        ],
-      ),
+      child: Column(children: _content()),
     );
   }
 }

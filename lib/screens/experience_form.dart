@@ -24,7 +24,7 @@ import 'package:provider/provider.dart';
 ///
 /// Posisi, perusahaan, dan deskripsi wajib diisi; periode dan tautan
 /// opsional (tautan harus URL `http`/`https` jika diisi). Data dikirim ke
-/// backend Django (`POST /api/v1/experiences/`) dengan token, sehingga
+/// backend Django (`POST /api/v1/experience/`) dengan token, sehingga
 /// pengguna harus login lebih dulu.
 ///
 /// Setelah berhasil disimpan dan dialog ditutup, form ditutup: kembali ke
