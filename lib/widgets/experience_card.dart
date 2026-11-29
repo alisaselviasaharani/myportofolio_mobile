@@ -56,7 +56,10 @@ class ItemCard extends StatelessWidget {
             final pageBuilder = item.pageBuilder;
             if (pageBuilder != null) {
               // Route guard: halaman terproteksi butuh login lebih dulu.
-              if (item.requiresAuth) {
+              if (item.requiresSuperuser) {
+                final allowed = await ensureSuperuser(context);
+                if (!allowed || !context.mounted) return;
+              } else if (item.requiresAuth) {
                 final loggedIn = await ensureLoggedIn(context);
                 if (!loggedIn || !context.mounted) return;
               }

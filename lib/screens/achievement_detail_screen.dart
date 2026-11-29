@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/data/portfolio_store.dart';
 import 'package:myportofolio_mobile/models/achievement.dart';
 import 'package:myportofolio_mobile/screens/achievement_form.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/utils/snackbar.dart';
 import 'package:myportofolio_mobile/widgets/achievement_parts.dart';
@@ -12,6 +13,7 @@ import 'package:myportofolio_mobile/widgets/delete_flow.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_list_parts.dart';
+import 'package:provider/provider.dart';
 
 /// Halaman "Detail Sertifikasi" bergaya sama dengan Detail Pendidikan:
 /// gambar achievement dari Django (atau panel gradasi jika kosong), tombol
@@ -143,18 +145,22 @@ class _AchievementDetailScreenState extends State<AchievementDetailScreen> {
                               ),
                         badge: AchievementBadge(achievement: a, size: 68),
                         actions: [
-                          PortfolioRoundAction(
-                            key: const Key('editButton'),
-                            icon: Icons.edit_outlined,
-                            tooltip: 'Edit sertifikasi',
-                            onTap: _edit,
-                          ),
-                          PortfolioRoundAction(
-                            key: const Key('deleteButton'),
-                            icon: Icons.delete_outline,
-                            tooltip: 'Hapus sertifikasi',
-                            onTap: _delete,
-                          ),
+                          // Edit dan hapus hanya untuk superuser (tamu masih
+                          // melihatnya dan diminta login lebih dulu).
+                          if (context.watch<AuthState>().showWriteActions) ...[
+                            PortfolioRoundAction(
+                              key: const Key('editButton'),
+                              icon: Icons.edit_outlined,
+                              tooltip: 'Edit sertifikasi',
+                              onTap: _edit,
+                            ),
+                            PortfolioRoundAction(
+                              key: const Key('deleteButton'),
+                              icon: Icons.delete_outline,
+                              tooltip: 'Hapus sertifikasi',
+                              onTap: _delete,
+                            ),
+                          ],
                           PortfolioRoundAction(
                             icon: Icons.ios_share,
                             tooltip: 'Bagikan',

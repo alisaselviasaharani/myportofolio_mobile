@@ -69,7 +69,13 @@ Future<void> _pumpList(
     MultiProvider(
       providers: [
         Provider.value(value: client),
-        ChangeNotifierProvider(create: (_) => AuthState(client)),
+        ChangeNotifierProvider(
+          create: (_) => AuthState(
+            client,
+            initialToken: 'tok',
+            initialIsSuperuser: true,
+          ),
+        ),
       ],
       child: const MaterialApp(home: EducationListScreen()),
     ),

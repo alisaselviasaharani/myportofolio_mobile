@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/data/portfolio_store.dart';
 import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/utils/snackbar.dart';
 import 'package:myportofolio_mobile/widgets/delete_flow.dart';
@@ -12,6 +13,7 @@ import 'package:myportofolio_mobile/widgets/experience_parts.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_list_parts.dart';
+import 'package:provider/provider.dart';
 
 /// Halaman "Detail Pengalaman" bergaya sama dengan Detail Pendidikan: panel
 /// gradasi dengan tombol bagikan, lencana ikon, tabel info (Perusahaan, Tipe,
@@ -119,18 +121,22 @@ class _ExperienceDetailScreenState extends State<ExperienceDetailScreen> {
                         ],
                         badge: const ExperienceBadge(size: 68),
                         actions: [
-                          PortfolioRoundAction(
-                            key: const Key('editButton'),
-                            icon: Icons.edit_outlined,
-                            tooltip: 'Edit pengalaman',
-                            onTap: _edit,
-                          ),
-                          PortfolioRoundAction(
-                            key: const Key('deleteButton'),
-                            icon: Icons.delete_outline,
-                            tooltip: 'Hapus pengalaman',
-                            onTap: _delete,
-                          ),
+                          // Edit dan hapus hanya untuk superuser (tamu masih
+                          // melihatnya dan diminta login lebih dulu).
+                          if (context.watch<AuthState>().showWriteActions) ...[
+                            PortfolioRoundAction(
+                              key: const Key('editButton'),
+                              icon: Icons.edit_outlined,
+                              tooltip: 'Edit pengalaman',
+                              onTap: _edit,
+                            ),
+                            PortfolioRoundAction(
+                              key: const Key('deleteButton'),
+                              icon: Icons.delete_outline,
+                              tooltip: 'Hapus pengalaman',
+                              onTap: _delete,
+                            ),
+                          ],
                           PortfolioRoundAction(
                             icon: Icons.ios_share,
                             tooltip: 'Bagikan',

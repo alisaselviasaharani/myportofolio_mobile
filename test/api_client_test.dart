@@ -159,6 +159,80 @@ void main() {
       expect(auth.isLoggedIn, isFalse);
     });
 
+    test('login memuat peran superuser dari /auth/me/', () async {
+      Future<http.Response> handler(http.Request request) async {
+        if (request.url.path == '/api/v1/auth/token/') {
+          return http.Response(jsonEncode({'token': 'tok'}), 200);
+        }
+        if (request.url.path == '/api/v1/auth/logout/') {
+          return http.Response('', 204);
+        }
+        expect(request.url.path, '/api/v1/auth/me/');
+        expect(request.headers['Authorization'], 'Token tok');
+        return http.Response(
+          jsonEncode({
+            'username': 'owner',
+            'email': 'owner@example.com',
+            'full_name': 'Alisa Selvia',
+            'is_superuser': true,
+          }),
+          200,
+        );
+      }
+
+      final auth = AuthState(_clientWith(handler));
+      expect(auth.isSuperuser, isFalse);
+
+      await auth.login('owner', 'rahasia');
+      expect(auth.isSuperuser, isTrue);
+      expect(auth.showWriteActions, isTrue);
+
+      await auth.logout();
+      expect(auth.isSuperuser, isFalse);
+    });
+
+    test('akun biasa bukan superuser dan tombol tulis disembunyikan', () async {
+      final auth = AuthState(
+        _clientWith((request) async {
+          if (request.url.path == '/api/v1/auth/token/') {
+            return http.Response(jsonEncode({'token': 'tok'}), 200);
+          }
+          return http.Response(
+            jsonEncode({
+              'username': 'budi',
+              'email': 'budi@example.com',
+              'full_name': 'Budi',
+              'is_superuser': false,
+            }),
+            200,
+          );
+        }),
+      );
+
+      // Tamu masih melihat tombol (menekannya mengarah ke Login).
+      expect(auth.showWriteActions, isTrue);
+
+      await auth.login('budi', 'rahasia');
+      expect(auth.isLoggedIn, isTrue);
+      expect(auth.isSuperuser, isFalse);
+      expect(auth.showWriteActions, isFalse);
+    });
+
+    test('gagal memuat peran dianggap bukan superuser', () async {
+      final auth = AuthState(
+        _clientWith((request) async {
+          if (request.url.path == '/api/v1/auth/token/') {
+            return http.Response(jsonEncode({'token': 'tok'}), 200);
+          }
+          return http.Response('error', 500);
+        }),
+      );
+
+      await auth.login('owner', 'rahasia');
+      expect(auth.isLoggedIn, isTrue);
+      expect(auth.isSuperuser, isFalse);
+    });
+
     test('logout tetap membersihkan token walau server menolak', () async {
       final client = _clientWith((request) async => http.Response('', 401));
       final auth = AuthState(client, initialToken: 'lama');

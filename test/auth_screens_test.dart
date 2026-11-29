@@ -92,6 +92,18 @@ void main() {
         const LoginScreen(),
         onPop: (result) => popped = result,
         server: MockClient((request) async {
+          // Setelah token didapat, AuthState memuat peran dari /auth/me/.
+          if (request.url.path == '/api/v1/auth/me/') {
+            return http.Response(
+              jsonEncode({
+                'username': 'alisa',
+                'email': 'alisa@example.com',
+                'full_name': 'Alisa',
+                'is_superuser': false,
+              }),
+              200,
+            );
+          }
           expect(request.url.path, '/api/v1/auth/token/');
           final body = jsonDecode(request.body) as Map<String, dynamic>;
           expect(body, {'username': 'alisa', 'password': 'rahasia123'});

@@ -112,8 +112,8 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
       return;
     }
 
-    // Pastikan sudah login (membuka LoginScreen jika belum).
-    final loggedIn = await ensureLoggedIn(context);
+    // Hanya superuser yang boleh menyimpan (membuka LoginScreen jika belum login).
+    final loggedIn = await ensureSuperuser(context);
     if (!loggedIn || !mounted) return;
 
     final auth = context.read<AuthState>();
@@ -201,6 +201,9 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
         if (!mounted) return;
         showInfoSnackBar(context, 'Sesi berakhir. Silakan login kembali.');
         await ensureLoggedIn(context);
+      } else if (e.statusCode == 403) {
+        // Login valid tetapi bukan superuser: server menolak.
+        showInfoSnackBar(context, superuserOnlyMessage);
       } else {
         showInfoSnackBar(
           context,

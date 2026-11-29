@@ -7,6 +7,7 @@ import 'package:myportofolio_mobile/screens/favorite_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/profile_screen.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 
 /// Bottom navigation bar mengambang bergaya laut: Beranda, Portofolio,
 /// tombol tambah di tengah, Favorit, dan Profil (dengan label di bawah ikon).
@@ -65,10 +66,12 @@ class OceanBottomBar extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) {
-        // Menutup lembar, lalu membuka halaman dengan Navigator.push().
-        void open(Widget page) {
+        // Menutup lembar, memastikan login sebagai superuser (hanya superuser
+        // yang boleh menambah data), lalu membuka halaman dengan Navigator.push().
+        Future<void> open(Widget page) async {
           Navigator.pop(sheetContext);
-          Navigator.push(
+          if (!await ensureSuperuser(context) || !context.mounted) return;
+          await Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => page),
           );

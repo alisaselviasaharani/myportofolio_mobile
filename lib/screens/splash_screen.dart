@@ -6,8 +6,7 @@ import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/services/intro_store.dart';
 import 'package:provider/provider.dart';
 
-/// Layar pembuka: ilustrasi "Alisa's Portfolio", logo teratai, dan bar
-/// loading yang terisi.
+/// Layar pembuka: ilustrasi "Alisa's Portfolio" dan bar loading yang terisi.
 ///
 /// Selama bar terisi, aplikasi memuat sesi tersimpan ("Ingat saya") dan status
 /// onboarding. Setelah itu pindah ke:
@@ -98,15 +97,6 @@ class _SplashScreenState extends State<SplashScreen>
               ),
             ),
           ),
-          // Logo teratai di atas judul.
-          const Align(
-            alignment: Alignment(0, -0.84),
-            child: SizedBox(
-              width: 64,
-              height: 48,
-              child: CustomPaint(painter: _LotusPainter()),
-            ),
-          ),
           // Bar loading.
           Align(
             alignment: const Alignment(0, 0.86),
@@ -162,53 +152,4 @@ class _LoadingBar extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Logo teratai garis putih (tiga kelopak dan dasar melengkung).
-class _LotusPainter extends CustomPainter {
-  const _LotusPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.6
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..color = Colors.white;
-
-    final w = size.width;
-    final h = size.height;
-    final base = Offset(w / 2, h * 0.86);
-
-    Path petal(double length, double width) {
-      return Path()
-        ..moveTo(0, 0)
-        ..quadraticBezierTo(width, -length * 0.5, 0, -length)
-        ..quadraticBezierTo(-width, -length * 0.5, 0, 0);
-    }
-
-    // Kelopak tengah.
-    canvas.save();
-    canvas.translate(base.dx, base.dy);
-    canvas.drawPath(petal(h * 0.8, w * 0.2), paint);
-    // Kelopak kiri dan kanan.
-    for (final angle in const [-0.95, 0.95]) {
-      canvas.save();
-      canvas.rotate(angle);
-      canvas.drawPath(petal(h * 0.62, w * 0.17), paint);
-      canvas.restore();
-    }
-    canvas.restore();
-
-    // Dasar melengkung di bawah kelopak.
-    final bowl = Path()
-      ..moveTo(w * 0.1, h * 0.7)
-      ..quadraticBezierTo(w * 0.28, h * 1.02, w * 0.5, h * 0.98)
-      ..quadraticBezierTo(w * 0.72, h * 1.02, w * 0.9, h * 0.7);
-    canvas.drawPath(bowl, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _LotusPainter oldDelegate) => false;
 }

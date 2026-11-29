@@ -39,6 +39,7 @@ class MyHomePage extends StatelessWidget {
       OceanColors.cardYellow,
       iconColor: const Color(0xFF3F3DA8),
       pageBuilder: (context) => const EducationFormPage(),
+      requiresSuperuser: true,
     ),
     ItemHomepage(
       'My Education',
@@ -53,8 +54,9 @@ class MyHomePage extends StatelessWidget {
       OceanColors.cardPurple,
       iconColor: const Color(0xFF4A56C4),
       pageBuilder: (context) => const ExperienceFormPage(),
-      // Hanya bisa dibuka setelah login (route guard).
+      // Hanya superuser yang boleh menambah (route guard: login + peran).
       requiresAuth: true,
+      requiresSuperuser: true,
     ),
     ItemHomepage(
       'Add Certification',
@@ -62,6 +64,7 @@ class MyHomePage extends StatelessWidget {
       OceanColors.cardPink,
       iconColor: const Color(0xFF9A3FC4),
       pageBuilder: (context) => const AchievementFormPage(),
+      requiresSuperuser: true,
     ),
     ItemHomepage(
       'My Experience',
@@ -88,6 +91,8 @@ class MyHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Kartu Add ... hanya untuk superuser (tamu masih melihatnya dan diminta login).
+    final showWrite = context.watch<AuthState>().showWriteActions;
     return Scaffold(
       // Latar laut tampil juga di balik gelombang header.
       extendBodyBehindAppBar: true,
@@ -139,7 +144,9 @@ class MyHomePage extends StatelessWidget {
                         // shrinkWrap agar ukuran kisi menyesuaikan tinggi anak.
                         shrinkWrap: true,
                         children: [
-                          for (final item in items) ItemCard(item),
+                          for (final item in items)
+                            if (!item.requiresSuperuser || showWrite)
+                              ItemCard(item),
                           // Kartu Login/Logout mengikuti state login.
                           const _AuthCard(),
                         ],
@@ -512,6 +519,9 @@ class ItemHomepage {
   /// `true` jika halaman tujuan hanya boleh dibuka setelah login.
   final bool requiresAuth;
 
+  /// `true` jika halaman tujuan hanya untuk superuser (kartu Add ...).
+  final bool requiresSuperuser;
+
   /// Aksi khusus (menggantikan SnackBar + navigasi bawaan), mis. Login/Logout.
   final Future<void> Function(BuildContext context)? onTap;
 
@@ -522,6 +532,7 @@ class ItemHomepage {
     this.iconColor = OceanColors.navy,
     this.pageBuilder,
     this.requiresAuth = false,
+    this.requiresSuperuser = false,
     this.onTap,
   });
 }

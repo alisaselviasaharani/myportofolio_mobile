@@ -42,7 +42,11 @@ Future<void> _pumpForm(WidgetTester tester) async {
         Provider.value(value: client),
         // Sudah login, jadi guard langsung lolos.
         ChangeNotifierProvider(
-          create: (_) => AuthState(client, initialToken: 'tok'),
+          create: (_) => AuthState(
+            client,
+            initialToken: 'tok',
+            initialIsSuperuser: true,
+          ),
         ),
       ],
       child: const MaterialApp(home: ExperienceFormPage()),
@@ -146,7 +150,11 @@ void main() {
         providers: [
           Provider.value(value: client),
           ChangeNotifierProvider(
-            create: (_) => AuthState(client, initialToken: 'tok'),
+            create: (_) => AuthState(
+              client,
+              initialToken: 'tok',
+              initialIsSuperuser: true,
+            ),
           ),
         ],
         child: const MaterialApp(home: ExperienceListScreen()),

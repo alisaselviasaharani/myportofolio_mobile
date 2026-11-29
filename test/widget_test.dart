@@ -29,10 +29,21 @@ const List<(String, Type)> _cards = [
   ('Contact Me', ContactPage),
 ];
 
-/// Kartu yang langsung membuka halaman (Add Experience dilindungi login,
-/// jadi dites terpisah).
+/// Halaman Add ... hanya untuk superuser: tamu diarahkan ke Login.
+const Set<Type> _superuserPages = {
+  EducationFormPage,
+  ExperienceFormPage,
+  AchievementFormPage,
+};
+
+/// Kartu yang langsung membuka halaman (kartu Add ... dites terpisah).
 final List<(String, Type)> _openCards = _cards
-    .where((card) => card.$2 != ExperienceFormPage)
+    .where((card) => !_superuserPages.contains(card.$2))
+    .toList();
+
+/// Kartu Add ... beserta halaman form tujuannya.
+final List<(String, Type)> _addCards = _cards
+    .where((card) => _superuserPages.contains(card.$2))
     .toList();
 
 /// Layar tinggi agar semua kartu dan tile drawer terlihat tanpa menggulir.
@@ -139,31 +150,34 @@ void main() {
     });
   }
 
-  testWidgets('Kartu Add Experience mengarah ke Login jika belum login', (
-    WidgetTester tester,
-  ) async {
-    _useTallScreen(tester);
-    await tester.pumpWidget(MyApp(apiClient: ApiClient()));
+  for (final (name, page) in _addCards) {
+    testWidgets('Kartu $name mengarah ke Login jika belum login', (
+      WidgetTester tester,
+    ) async {
+      _useTallScreen(tester);
+      await tester.pumpWidget(MyApp(apiClient: ApiClient()));
 
-    await tester.tap(find.text('Add Experience'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(LoginScreen), findsOneWidget);
-    expect(find.byType(ExperienceFormPage), findsNothing);
-  });
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.byType(page), findsNothing);
+    });
 
-  testWidgets('Drawer Add Experience mengarah ke Login jika belum login', (
-    WidgetTester tester,
-  ) async {
-    _useTallScreen(tester);
-    await tester.pumpWidget(MyApp(apiClient: ApiClient()));
+    testWidgets('Drawer $name mengarah ke Login jika belum login', (
+      WidgetTester tester,
+    ) async {
+      _useTallScreen(tester);
+      await tester.pumpWidget(MyApp(apiClient: ApiClient()));
 
-    await _openDrawer(tester);
-    await tester.tap(_inDrawer('Add Experience'));
-    await tester.pumpAndSettle();
+      await _openDrawer(tester);
+      await tester.tap(_inDrawer(name));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(LoginScreen), findsOneWidget);
-  });
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.byType(page), findsNothing);
+    });
+  }
 
   testWidgets('Bagian My Portfolio menampilkan jumlah item dari store', (
     WidgetTester tester,
@@ -324,9 +338,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Tambah data'), findsOneWidget);
 
+      // Tamu yang memilih Add ... diminta login lebih dulu.
       await tester.tap(find.text('Add Education'));
       await tester.pumpAndSettle();
-      expect(find.byType(EducationFormPage), findsOneWidget);
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.byType(EducationFormPage), findsNothing);
     });
 
     testWidgets('Tombol Portofolio membuka daftar pendidikan', (
