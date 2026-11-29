@@ -68,7 +68,7 @@ class OceanBottomBar extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) {
-        // Menutup lembar, memastikan login sebagai superuser (hanya superuser
+        // Menutup lembar, memastikan login sebagai superuser (Hanya admin
         // yang boleh menambah data), lalu membuka halaman dengan Navigator.push().
         Future<void> open(Widget page) async {
           Navigator.pop(sheetContext);

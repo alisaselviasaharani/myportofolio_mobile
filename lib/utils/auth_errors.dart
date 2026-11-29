@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:myportofolio_mobile/config.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 
@@ -27,4 +29,24 @@ String authErrorMessage(
     return '$failed (status ${error.statusCode}).';
   }
   return 'Tidak dapat terhubung ke $apiBaseUrl: $error';
+}
+
+/// Pesan yang dikirim server di badan respons error (`detail`, `error`,
+/// `message`, atau `non_field_errors`), atau `null` jika tidak ada/bukan JSON.
+String? apiErrorDetail(ApiException error) {
+  try {
+    final decoded = jsonDecode(error.message);
+    if (decoded is! Map<String, dynamic>) return null;
+    for (final key in const ['detail', 'error', 'message']) {
+      final value = decoded[key];
+      if (value is String && value.trim().isNotEmpty) return value.trim();
+    }
+    final nonField = decoded['non_field_errors'];
+    if (nonField is List && nonField.isNotEmpty && nonField.first is String) {
+      return (nonField.first as String).trim();
+    }
+  } catch (_) {
+    // Badan bukan JSON (mis. halaman HTML dari proxy): tidak ada detail.
+  }
+  return null;
 }

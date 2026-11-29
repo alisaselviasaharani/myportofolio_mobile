@@ -20,7 +20,7 @@ Future<bool> ensureLoggedIn(BuildContext context) async {
 
 /// Pesan saat akun biasa mencoba menambah, mengedit, atau menghapus data.
 const String superuserOnlyMessage =
-    'Hanya superuser yang dapat menambah, mengedit, atau menghapus data.';
+    'Hanya admin yang dapat menambah, mengedit, atau menghapus data.';
 
 /// Seperti [ensureLoggedIn], tetapi akunnya juga harus superuser.
 ///

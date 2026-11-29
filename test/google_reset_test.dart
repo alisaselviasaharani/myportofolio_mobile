@@ -141,6 +141,50 @@ void main() {
     });
   });
 
+  group('Pesan error server untuk login Google', () {
+    testWidgets('server belum dikonfigurasi: pesan asli server ditampilkan', (
+      tester,
+    ) async {
+      final auth = await _open(
+        tester,
+        LoginScreen(googleIdTokenProvider: () async => 'idtok'),
+        server: MockClient(
+          (_) async => http.Response(
+            '{"detail":"Login Google belum dikonfigurasi di server."}',
+            400,
+          ),
+        ),
+      );
+
+      await _tapGoogle(tester);
+
+      expect(
+        find.textContaining('Login Google belum dikonfigurasi di server.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('GOOGLE_CLIENT_IDS'), findsOneWidget);
+      expect(auth.isLoggedIn, isFalse);
+    });
+
+    testWidgets('token tidak valid: pesan asli server ditampilkan', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        LoginScreen(googleIdTokenProvider: () async => 'idtok'),
+        server: MockClient(
+          (_) async =>
+              http.Response('{"error":"Token Google tidak valid."}', 401),
+        ),
+      );
+
+      await _tapGoogle(tester);
+
+      expect(find.textContaining('Token Google tidak valid.'), findsOneWidget);
+      expect(find.textContaining('status 401'), findsOneWidget);
+    });
+  });
+
   group('Atur Ulang Kata Sandi dengan kode dari email', () {
     Future<void> type(WidgetTester tester, String key, String text) =>
         tester.enterText(find.byKey(Key(key)), text);

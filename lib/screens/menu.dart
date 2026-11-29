@@ -55,7 +55,7 @@ class MyHomePage extends StatelessWidget {
       OceanColors.cardPurple,
       iconColor: const Color(0xFF4A56C4),
       pageBuilder: (context) => const ExperienceFormPage(),
-      // Hanya superuser yang boleh menambah (route guard: login + peran).
+      // Hanya admin yang boleh menambah (route guard: login + peran).
       requiresAuth: true,
       requiresSuperuser: true,
     ),
