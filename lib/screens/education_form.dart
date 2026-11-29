@@ -18,6 +18,7 @@ import 'package:myportofolio_mobile/widgets/illustrations.dart';
 import 'package:myportofolio_mobile/widgets/labeled_field.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
+import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/ocean_button.dart';
 import 'package:myportofolio_mobile/widgets/summary_dialog.dart';
 import 'package:provider/provider.dart';
@@ -285,11 +286,16 @@ class _EducationFormPageState extends State<EducationFormPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
+      extendBody: true,
       appBar: oceanAppBar(
         title: _isEditing ? 'Edit Pendidikan' : 'Tambah Pendidikan',
       ),
       // Drawer yang sama dengan halaman lain.
       drawer: const LeftDrawer(selected: DrawerDestination.education),
+      // Disembunyikan saat papan ketik terbuka agar tidak menutupi isian.
+      bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
+          ? null
+          : const OceanBottomBar(),
       body: OceanBackground(
         child: Form(
           key: _formKey,
@@ -513,7 +519,7 @@ class _EducationFormPageState extends State<EducationFormPage> {
                     ),
                     // === Tombol Simpan ===
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
+                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 120),
                       child: _isSubmitting
                           ? const Center(child: CircularProgressIndicator())
                           : OceanButton(

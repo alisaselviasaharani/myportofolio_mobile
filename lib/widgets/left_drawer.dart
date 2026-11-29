@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/screens/about_page.dart';
 import 'package:myportofolio_mobile/screens/achievement_form.dart';
 import 'package:myportofolio_mobile/screens/achievement_list_screen.dart';
 import 'package:myportofolio_mobile/screens/contact_page.dart';
@@ -29,6 +30,7 @@ enum DrawerDestination {
   experienceList,
   skills,
   contact,
+  about,
   settings,
 }
 
@@ -47,12 +49,6 @@ class LeftDrawer extends StatelessWidget {
       context,
       MaterialPageRoute(builder: (context) => page),
     );
-  }
-
-  /// Menu yang halamannya belum dibuat: tutup drawer lalu tampilkan info.
-  void _comingSoon(BuildContext context, String label) {
-    showInfoSnackBar(context, '$label akan hadir di tahap berikutnya.');
-    Navigator.pop(context);
   }
 
   /// Add Experience dilindungi login: jika belum login, buka LoginScreen dulu.
@@ -152,8 +148,8 @@ class LeftDrawer extends StatelessWidget {
                 _DrawerTile(
                   icon: Icons.info_outline,
                   title: 'About',
-                  selected: false,
-                  onTap: () => _comingSoon(context, 'About'),
+                  selected: selected == DrawerDestination.about,
+                  onTap: () => _go(context, const AboutPage()),
                 ),
                 _DrawerTile(
                   icon: Icons.settings_outlined,

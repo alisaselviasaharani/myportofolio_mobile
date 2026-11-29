@@ -19,6 +19,7 @@ import 'package:myportofolio_mobile/widgets/experience_card.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/mascots.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
+import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:provider/provider.dart';
 
 /// Halaman utama aplikasi MyPortfolio.
@@ -90,6 +91,7 @@ class MyHomePage extends StatelessWidget {
     return Scaffold(
       // Latar laut tampil juga di balik gelombang header.
       extendBodyBehindAppBar: true,
+      extendBody: true,
       appBar: oceanAppBar(
         title: 'My Portfolio',
         centerTitle: true,
@@ -97,6 +99,7 @@ class MyHomePage extends StatelessWidget {
       ),
       // Drawer menu untuk navigasi antarhalaman.
       drawer: const LeftDrawer(selected: DrawerDestination.home),
+      bottomNavigationBar: const OceanBottomBar(homeSelected: true),
       body: OceanBackground(
         child: SingleChildScrollView(
           // Batasi lebar agar tampilan tetap proporsional di layar lebar.
@@ -108,7 +111,7 @@ class MyHomePage extends StatelessWidget {
                   16,
                   MediaQuery.paddingOf(context).top + oceanAppBarHeight + 26,
                   16,
-                  28,
+                  120,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
