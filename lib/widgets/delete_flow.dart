@@ -41,7 +41,7 @@ Future<bool> confirmAndDelete(
   );
   if (confirmed != true || !context.mounted) return false;
 
-  // Hanya admin yang boleh menghapus (membuka LoginScreen jika belum login).
+  // Hanya superuser yang boleh menghapus (membuka LoginScreen jika belum login).
   final loggedIn = await ensureSuperuser(context);
   if (!loggedIn || !context.mounted) return false;
 

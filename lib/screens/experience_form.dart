@@ -112,7 +112,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
       return;
     }
 
-    // Hanya admin yang boleh menyimpan (membuka LoginScreen jika belum login).
+    // Hanya superuser yang boleh menyimpan (membuka LoginScreen jika belum login).
     final loggedIn = await ensureSuperuser(context);
     if (!loggedIn || !mounted) return;
 
