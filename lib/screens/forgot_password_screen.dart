@@ -11,7 +11,7 @@ import 'package:myportofolio_mobile/widgets/auth_mascots.dart';
 import 'package:myportofolio_mobile/widgets/auth_scaffold.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman Lupa Kata Sandi: meminta tautan atur ulang lewat email.
+/// Halaman Lupa Kata Sandi: meminta kode atur ulang lewat email.
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -54,7 +54,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           context,
           authErrorMessage(
             e,
-            failed: 'Gagal mengirim tautan',
+            failed: 'Gagal mengirim kode',
+            rejected: 'Format email tidak valid.',
           ),
         );
       }
@@ -108,8 +109,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     if (goToReset != true || !mounted) return;
 
-    // Ganti halaman ini agar "Kembali ke Login"
-    // di halaman berikutnya langsung menuju Login.
+    await _openReset();
+  }
+
+  /// Membuka halaman Atur Ulang. Halaman ini diganti agar "Kembali ke Login"
+  /// di halaman berikutnya langsung menuju Login.
+  Future<void> _openReset() async {
     await Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -125,7 +130,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       headerStyle: AuthHeaderStyle.centered,
       title: 'Lupa Kata Sandi?',
       subtitle: 'Masukkan email terdaftar,\nkami akan mengirimkan\n'
-          'tautan untuk mengatur ulang\nkata sandi.',
+          'kode untuk mengatur ulang\nkata sandi.',
       mascot: const EnvelopeMascot(width: 112),
       children: [
         AuthTextField(
@@ -145,13 +150,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const SizedBox(height: 22),
 
         AuthButton(
-          label: 'Kirim Tautan',
+          label: 'Kirim Kode',
           icon: Icons.send_rounded,
           loading: _isSubmitting,
           onPressed: _submit,
         ),
 
         const SizedBox(height: 12),
+
+        // Jalan keluar jika dialog tadi ditutup atau aplikasi sempat ditutup:
+        // kode yang sudah ada di email tetap bisa dipakai.
+        Center(
+          child: AuthLink(
+            key: const Key('haveCodeLink'),
+            label: 'Sudah punya kode?',
+            onTap: _openReset,
+          ),
+        ),
 
         Center(
           child: AuthLink(

@@ -17,6 +17,13 @@ String authErrorMessage(
     if (isRejected && rejected != null) {
       return rejected;
     }
+    if (error.statusCode == 429) {
+      return 'Terlalu banyak percobaan. Coba lagi dalam beberapa menit.';
+    }
+    if (error.statusCode >= 500) {
+      return '$failed: server sedang bermasalah (status ${error.statusCode}). '
+          'Coba lagi sebentar lagi.';
+    }
     return '$failed (status ${error.statusCode}).';
   }
   return 'Tidak dapat terhubung ke $apiBaseUrl: $error';
