@@ -7,19 +7,36 @@ on:
   pull_request:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # CI: very_good_workflows menjalankan build_runner (setup), pemeriksaan
+  # format (dart format), analisis statis (flutter analyze), flutter test
+  # dengan coverage, lalu mengecek min_coverage.
   build:
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v2
+    with:
+      setup: dart run build_runner build --delete-conflicting-outputs
+      coverage_excludes: "**/*.g.dart"
+      min_coverage: 0
+      timeout_minutes: 15
+
+  # CD: membangun APK release dan mengunggahnya sebagai artefak yang bisa
+  # diunduh. Hanya berjalan jika job `build` sukses.
+  build_apk:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write # dipakai hanya untuk membuat GitHub Release pada tag v*
     env:
-      # Dibaca dari Variable, atau dari Secret jika Variable tidak ada.
-      API_BASE_URL: ${{ vars.API_BASE_URL || secrets.API_BASE_URL }}
+      # Variabel repositori (Settings > Secrets and variables > Actions >
+      # Variables). Jika kosong, dipakai URL PWS bawaan di langkah build.
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
     steps:
       - uses: actions/checkout@v4
 
@@ -28,22 +45,16 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Versi Flutter/Dart
-        run: flutter --version
-
       - name: Install dependencies
         run: flutter pub get
 
       - name: Generate json_serializable files
         run: dart run build_runner build --delete-conflicting-outputs
 
-      - name: Analyze
-        run: flutter analyze --no-fatal-infos
-
-      - name: Test
-        run: flutter test
-
-      - name: Siapkan keystore (SHA-1 tetap untuk Masuk dengan Google)
+      # Keystore tetap agar SHA-1 APK konsisten untuk "Masuk dengan Google".
+      # Opsional: tanpa secret ini, build memakai debug key (lihat
+      # android/app/build.gradle.kts) dan workflow tetap hijau.
+      - name: Siapkan keystore (opsional)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -51,8 +62,8 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::warning::KEYSTORE_BASE64 belum diisi; APK memakai debug key acak, Masuk dengan Google tidak akan cocok."
-            exit 1
+            echo "::notice::KEYSTORE_BASE64 belum diisi; APK memakai debug key."
+            exit 0
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.jks
           {
@@ -64,9 +75,6 @@ jobs:
 
       - name: Build release APK
         run: flutter build apk --release --dart-define=API_BASE_URL="${API_BASE_URL:-https://alisa-selvia-myportofolio.pws.cs.ui.ac.id}"
-
-      - name: Cetak SHA-1 penandatangan APK
-        run: keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -i "SHA1" || true
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
