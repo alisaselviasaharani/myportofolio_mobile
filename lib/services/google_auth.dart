@@ -64,8 +64,15 @@ class GoogleAuthService {
 
     final signIn = GoogleSignIn.instance;
     if (!_initialized) {
-      await signIn.initialize(serverClientId: googleServerClientId);
-      _initialized = true;
+      try {
+        await signIn.initialize(serverClientId: googleServerClientId);
+        _initialized = true;
+      } catch (e) {
+        debugPrint('[GoogleSignIn] initialize gagal: $e');
+        throw GoogleAuthUnavailable(
+          await _withAppIdentity('Masuk dengan Google gagal dimulai ($e).'),
+        );
+      }
     }
 
     try {
@@ -89,6 +96,14 @@ class GoogleAuthService {
                 'belum cocok.'
           : 'Masuk dengan Google gagal ($detail).';
       throw GoogleAuthUnavailable(await _withAppIdentity(reason));
+    } on GoogleAuthUnavailable {
+      rethrow;
+    } catch (e) {
+      // Error platform lain (mis. PlatformException dari Credential Manager).
+      debugPrint('[GoogleSignIn] gagal tak terduga: $e');
+      throw GoogleAuthUnavailable(
+        await _withAppIdentity('Masuk dengan Google gagal ($e).'),
+      );
     }
   }
 }

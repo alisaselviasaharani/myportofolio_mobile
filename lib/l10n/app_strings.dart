@@ -125,7 +125,8 @@ class AppStrings {
     'items': 'item',
     'item': 'item',
     'heroGreeting': 'Hai, aku Alisa! 👋',
-    'heroBody': 'Mahasiswa Ilmu Komputer di Universitas Indonesia.\n'
+    'heroBody':
+        'Mahasiswa Ilmu Komputer di Universitas Indonesia.\n'
         'Selamat datang di sudut kecilku di laut! 🌊\n',
 
     // ----- Profil dan Favorit -----
@@ -138,7 +139,8 @@ class AppStrings {
     'noFavoritesHint': 'Tekan ikon bintang di halaman detail untuk menandai.',
 
     // ----- Skills -----
-    'skillsSubtitle': 'Kumpulan kemampuan yang saya miliki '
+    'skillsSubtitle':
+        'Kumpulan kemampuan yang saya miliki '
         'dan terus saya kembangkan.',
     'Technical Skills': 'Keahlian Teknis',
     'Soft Skills': 'Soft Skills',
@@ -155,7 +157,8 @@ class AppStrings {
     // ----- About Me -----
     'aboutSubtitle': 'Sedikit cerita tentang saya\ndan perjalanan saya.',
     'aboutKicker': 'Ilmu Komputer · Universitas Indonesia',
-    'aboutBio': 'Mahasiswa Ilmu Komputer di Universitas Indonesia yang suka '
+    'aboutBio':
+        'Mahasiswa Ilmu Komputer di Universitas Indonesia yang suka '
         'belajar, mencoba hal baru, dan mengembangkan kemampuan di bidang '
         'teknologi dan data.',
     'Program': 'Program',
@@ -236,7 +239,8 @@ class AppStrings {
     'items': 'items',
     'item': 'item',
     'heroGreeting': "Hi, I'm Alisa! 👋",
-    'heroBody': 'Computer Science student at Universitas Indonesia.\n'
+    'heroBody':
+        'Computer Science student at Universitas Indonesia.\n'
         'Welcome to my little corner of the sea! 🌊\n',
 
     // ----- Profile and Favorites -----
@@ -249,7 +253,8 @@ class AppStrings {
     'noFavoritesHint': 'Tap the star icon on the detail page to add one.',
 
     // ----- Skills -----
-    'skillsSubtitle': 'A collection of skills I have '
+    'skillsSubtitle':
+        'A collection of skills I have '
         'and keep developing.',
     'Technical Skills': 'Technical Skills',
     'Soft Skills': 'Soft Skills',
@@ -266,21 +271,20 @@ class AppStrings {
     // ----- About Me -----
     'aboutSubtitle': 'A little about me\nand my journey.',
     'aboutKicker': 'Computer Science · Universitas Indonesia',
-    'aboutBio': 'Computer Science student at Universitas Indonesia who is '
+    'aboutBio':
+        'Computer Science student at Universitas Indonesia who is '
         'interested in learning, exploring new things, and developing skills '
         'in technology and data.',
     'Program': 'Program',
     'studyProgram': 'B.Sc. in Computer Science',
     'linkFailed': "couldn't be opened. The address was copied:",
-    'aboutEducationDesc':
-        'The education and training I have taken part in.',
+    'aboutEducationDesc': 'The education and training I have taken part in.',
     'aboutExperienceDesc':
         'Organizations and activities that shaped my journey.',
     'Achievements': 'Achievements',
     'aboutAchievementsDesc': 'Achievements and awards over time.',
     'Skills & Interests': 'Skills & Interests',
-    'aboutSkillsDesc':
-        'Skills, tools I use, and things I enjoy.',
+    'aboutSkillsDesc': 'Skills, tools I use, and things I enjoy.',
     'profileNotLoggedIn': 'Not logged in',
     'profileLoginHint': 'Log in to see your account profile.',
     'profileLoadFailed': 'Failed to load profile.',

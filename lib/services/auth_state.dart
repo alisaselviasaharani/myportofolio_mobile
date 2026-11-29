@@ -30,7 +30,7 @@ class AuthState extends ChangeNotifier {
 
   bool get isLoggedIn => _token != null;
 
-  /// `true` hanya jika sudah login dan akunnya superuser. Hanya superuser yang
+  /// `true` hanya jika sudah login dan akunnya superuser. Hanya admin yang
   /// boleh menambah, mengedit, dan menghapus data (aturan yang sama dipaksakan
   /// server lewat permission DRF, jadi ini hanya untuk menyembunyikan tombol).
   bool get isSuperuser => _token != null && _isSuperuser;

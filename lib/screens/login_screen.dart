@@ -3,6 +3,7 @@ import 'package:myportofolio_mobile/l10n/app_strings.dart';
 import 'package:myportofolio_mobile/screens/forgot_password_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/register_screen.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/services/google_auth.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
@@ -149,11 +150,8 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       showInfoSnackBar(
         context,
-        authErrorMessage(
-          e,
-          failed: 'Masuk dengan Google gagal',
-          rejected: 'Akun Google tidak dapat diverifikasi.',
-        ),
+        _googleServerMessage(e),
+        duration: const Duration(seconds: 12),
       );
     } finally {
       if (mounted) {
@@ -162,6 +160,25 @@ class _LoginScreenState extends State<LoginScreen> {
         });
       }
     }
+  }
+
+  /// Pesan untuk kegagalan saat menukar ID token Google di server. Pesan asli
+  /// dari server ditampilkan (mis. "Login Google belum dikonfigurasi di
+  /// server") supaya penyebabnya bisa dibedakan dari "token tidak valid".
+  String _googleServerMessage(Object error) {
+    final fallback = authErrorMessage(
+      error,
+      failed: 'Masuk dengan Google gagal',
+      rejected: 'Akun Google tidak dapat diverifikasi.',
+    );
+    if (error is! ApiException) return fallback;
+    final detail = apiErrorDetail(error);
+    if (detail == null) return fallback;
+    final hint = detail.toLowerCase().contains('belum dikonfigurasi')
+        ? '\nIsi GOOGLE_CLIENT_IDS di environment server lalu deploy ulang.'
+        : '';
+    return 'Masuk dengan Google gagal (status ${error.statusCode}): '
+        '$detail$hint';
   }
 
   void _continueAsGuest() {

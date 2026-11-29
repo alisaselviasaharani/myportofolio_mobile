@@ -111,7 +111,7 @@ class _EducationListScreenState extends State<EducationListScreen> {
   }
 
   Future<void> _openForm() async {
-    // Hanya superuser yang boleh menambah (tamu diarahkan ke Login).
+    // Hanya admin yang boleh menambah (tamu diarahkan ke Login).
     if (!await ensureSuperuser(context) || !mounted) return;
     await Navigator.push(
       context,
