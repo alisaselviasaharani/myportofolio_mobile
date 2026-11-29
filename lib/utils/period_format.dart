@@ -111,27 +111,68 @@ DateTime? parseMonthYear(String text) {
   return DateTime(int.parse(match.group(2)!), month + 1);
 }
 
-/// `true` jika [period] menandakan pendidikan/pengalaman yang masih berjalan:
-/// berakhir `Sekarang`, atau tanggal akhirnya belum lewat (misalnya
-/// `Sep 2023 – Jun 2027` dibaca pada November 2026).
+const Map<String, int> _anyMonth = {
+  'jan': 1, 'januari': 1, 'january': 1,
+  'feb': 2, 'februari': 2, 'pebruari': 2, 'february': 2,
+  'mar': 3, 'maret': 3, 'march': 3,
+  'apr': 4, 'april': 4,
+  'mei': 5, 'may': 5,
+  'jun': 6, 'juni': 6, 'june': 6,
+  'jul': 7, 'juli': 7, 'july': 7,
+  'agu': 8, 'agt': 8, 'agustus': 8, 'aug': 8, 'august': 8,
+  'sep': 9, 'sept': 9, 'september': 9,
+  'okt': 10, 'oktober': 10, 'oct': 10, 'october': 10,
+  'nov': 11, 'november': 11,
+  'des': 12, 'desember': 12, 'dec': 12, 'december': 12,
+};
+
+/// `true` jika [period] menandakan pendidikan/pengalaman yang masih berjalan.
 ///
-/// Django tidak menyimpan status Aktif/Lulus, jadi status dihitung dari
-/// teks periode. Bulan-tahun dianggap berakhir di hari terakhir bulan itu.
+/// Periode di Django berupa teks bebas, jadi pembacanya sengaja toleran:
+/// - kata `Sekarang`, `Saat ini`, `Present`, `Now`, `Aktif` -> berjalan;
+/// - tanggal akhir (bagian setelah `-`, `–`, `s/d`, `sampai`, `to`) yang belum
+///   lewat -> berjalan, baik ditulis `Jun 2027`, `27 November 2027`,
+///   `June 2027`, maupun hanya `2027` (dianggap berakhir 31 Desember).
 bool isPeriodOngoing(String period, {DateTime? now}) {
-  if (period.toLowerCase().contains('sekarang')) {
+  final text = period.trim().toLowerCase();
+  if (text.isEmpty) {
+    return false;
+  }
+  if (RegExp(r'sekarang|saat ini|present|\bnow\b|berjalan|\baktif\b|current')
+      .hasMatch(text)) {
     return true;
   }
-  final parts = period.trim().split(RegExp(r'\s*[–-]\s*'));
-  if (parts.length != 2) {
+  final parts = text.split(
+    RegExp(r'\s*[–—-]\s*|\s+(?:s/d|s\.d\.|sd|sampai|hingga|to|until)\s+'),
+  );
+  if (parts.length < 2) {
     return false;
+  }
+  final last = parts.last;
+  final yearMatches = RegExp(r'(?:19|20)\d{2}').allMatches(last).toList();
+  if (yearMatches.isEmpty) {
+    return false;
+  }
+  final year = int.parse(yearMatches.last.group(0)!);
+
+  int? month;
+  for (final word in RegExp(r'[a-z]+').allMatches(last)) {
+    final found = _anyMonth[word.group(0)!];
+    if (found != null) {
+      month = found;
+      break;
+    }
+  }
+  final dayMatch = RegExp(r'(?<!\d)(\d{1,2})(?!\d)').firstMatch(last);
+
+  final DateTime end;
+  if (month == null) {
+    end = DateTime(year, 12, 31);
+  } else if (dayMatch != null) {
+    end = DateTime(year, month, int.parse(dayMatch.group(1)!));
+  } else {
+    end = DateTime(year, month + 1, 0); // hari terakhir bulan itu
   }
   final today = now ?? DateTime.now();
-  final monthYear = parseMonthYear(parts.last);
-  final DateTime? end = monthYear != null
-      ? DateTime(monthYear.year, monthYear.month + 1, 0) // hari terakhir bulan
-      : _parseDate(parts.last);
-  if (end == null) {
-    return false;
-  }
   return !end.isBefore(DateTime(today.year, today.month, today.day));
 }

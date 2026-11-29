@@ -74,6 +74,13 @@ void ongoingTests() {
       expect(isPeriodOngoing('Jul 2020 – Jun 2023', now: now), isFalse);
       expect(isPeriodOngoing('5 Nov 2020 - 10 Des 2021', now: now), isFalse);
     });
+    test('nama bulan penuh, bahasa Inggris, dan hanya tahun dibaca', () {
+      expect(isPeriodOngoing('19 Okt 2026 - 27 November 2027', now: now), isTrue);
+      expect(isPeriodOngoing('September 2023 - June 2027', now: now), isTrue);
+      expect(isPeriodOngoing('2023 - 2027', now: now), isTrue);
+      expect(isPeriodOngoing('2019 s/d 2022', now: now), isFalse);
+      expect(isPeriodOngoing('2023 - Present', now: now), isTrue);
+    });
     test('tanpa tanggal akhir atau format asing berarti tidak berjalan', () {
       expect(isPeriodOngoing('Sep 2023', now: now), isFalse);
       expect(isPeriodOngoing('', now: now), isFalse);

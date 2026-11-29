@@ -229,4 +229,23 @@ void main() {
       ..removeExperience();
     expect(store.experienceCount.value, 0);
   });
+
+  test('S1 Universitas Indonesia selalu Aktif walau periode tidak terbaca', () {
+    final ui = Education.fromJson(const {
+      'id': 'ui',
+      'institution': 'Universitas Indonesia',
+      'degree': 'S1 - Ilmu Komputer',
+      'period': 'Agustus 2022 - Juni 2026',
+    });
+    expect(ui.isCurrent, isTrue);
+    expect(ui.statusLabel, 'Aktif');
+
+    final sma = Education.fromJson(const {
+      'id': 'sma',
+      'institution': 'SMA Negeri 65 Jakarta',
+      'degree': 'SMA - IPA',
+      'period': 'Jul 2019 - Jun 2022',
+    });
+    expect(sma.isCurrent, isFalse);
+  });
 }

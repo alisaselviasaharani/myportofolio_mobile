@@ -1,10 +1,7 @@
-import 'dart:convert';
-
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/config.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
-import 'package:myportofolio_mobile/utils/notify.dart';
 import 'package:myportofolio_mobile/utils/snackbar.dart';
 import 'package:myportofolio_mobile/utils/validators.dart';
 import 'package:myportofolio_mobile/widgets/illustrations.dart';
@@ -12,13 +9,44 @@ import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
 import 'package:myportofolio_mobile/widgets/ocean_button.dart';
 import 'package:myportofolio_mobile/widgets/page_parts.dart';
-import 'package:myportofolio_mobile/widgets/summary_dialog.dart';
-import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+/// Membuka [uri] (mailto:) di aplikasi email. `true` jika berhasil dibuka.
+/// Dibuat sebagai tipe agar bisa diganti palsu di test.
+typedef EmailLauncher = Future<bool> Function(Uri uri);
+
+Future<bool> _launchEmailApp(Uri uri) =>
+    launchUrl(uri, mode: LaunchMode.externalApplication);
+
+/// Menyusun tautan `mailto:` ke [contactRecipientEmail] dengan subjek dan isi
+/// pesan sudah terisi. Spasi dan baris baru di-encode %20/%0A (bukan `+`)
+/// supaya tampil benar di Gmail.
+Uri buildContactMailto({
+  required String name,
+  required String email,
+  required String message,
+}) {
+  final subject = '[MyPortfolio] Pesan dari $name';
+  final body = 'Nama  : $name\nEmail : $email\n\nPesan:\n$message\n';
+  return Uri(
+    scheme: 'mailto',
+    path: contactRecipientEmail,
+    query:
+        'subject=${Uri.encodeComponent(subject)}'
+        '&body=${Uri.encodeComponent(body)}',
+  );
+}
 
 /// Halaman "Contact Me": daftar kontak (Email, LinkedIn, GitHub)
 /// dan formulir "Send Me a Message" (nama, email, pesan maks. 500 karakter).
+///
+/// Tombol kirim membuka aplikasi email di HP dengan pesan sudah terisi
+/// (tanpa server): pesan baru terkirim setelah pengguna menekan Kirim di sana.
 class ContactPage extends StatefulWidget {
-  const ContactPage({super.key});
+  const ContactPage({super.key, this.emailLauncher});
+
+  /// Pembuka aplikasi email. Bawaannya `url_launcher`; bisa diganti pada test.
+  final EmailLauncher? emailLauncher;
 
   @override
   State<ContactPage> createState() => _ContactPageState();
@@ -43,8 +71,8 @@ class _ContactPageState extends State<ContactPage> {
 
   bool _isSending = false;
 
-  /// Validasi, kirim ke backend (diteruskan ke email pemilik), lalu tampilkan
-  /// dialog ringkasan hanya jika pesan benar-benar terkirim.
+  /// Validasi, lalu buka aplikasi email dengan pesan terisi. Jika tidak ada
+  /// aplikasi email, pesan disalin ke clipboard agar bisa ditempel manual.
   Future<void> _submit() async {
     if (_isSending || !_formKey.currentState!.validate()) {
       return;
@@ -52,93 +80,34 @@ class _ContactPageState extends State<ContactPage> {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final message = _messageController.text.trim();
-    final api = context.read<ApiClient>();
+    final uri = buildContactMailto(name: name, email: email, message: message);
 
     setState(() => _isSending = true);
+    var opened = false;
     try {
-      await api.sendContactMessage(name: name, email: email, message: message);
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      showInfoSnackBar(context, _errorFor(e));
-      return;
+      opened = await (widget.emailLauncher ?? _launchEmailApp)(uri);
     } catch (_) {
-      if (!mounted) return;
-      showInfoSnackBar(
-        context,
-        'Tidak dapat terhubung ke server. Pesan belum terkirim.',
-      );
-      return;
+      opened = false;
     } finally {
       if (mounted) setState(() => _isSending = false);
     }
     if (!mounted) return;
-    pushNotification(context, 'Pesan terkirim', 'Pesan untuk pemilik portofolio sudah dikirim.');
-    showSummaryDialog(
+
+    if (!opened) {
+      await Clipboard.setData(ClipboardData(text: message));
+      if (!mounted) return;
+      showInfoSnackBar(
+        context,
+        'Tidak ada aplikasi email yang bisa dibuka. Pesanmu sudah disalin; '
+        'kirim manual ke $contactRecipientEmail.',
+        duration: const Duration(seconds: 8),
+      );
+      return;
+    }
+    showInfoSnackBar(
       context,
-      title: 'Message Sent!',
-      items: [
-        SummaryItem(
-          label: 'Nama Lengkap',
-          value: name,
-          icon: Icons.person_outline,
-        ),
-        SummaryItem(label: 'Email', value: email, icon: Icons.mail_outline),
-        SummaryItem(
-          label: 'Pesan',
-          value: message,
-          icon: Icons.chat_bubble_outline,
-        ),
-      ],
-      onClosed: _resetForm,
+      'Aplikasi email dibuka. Tekan Kirim di sana untuk mengirim pesan.',
     );
-  }
-
-  /// Pesan kesalahan sesuai status dari backend, plus detail dari server
-  /// (jika ada) supaya penyebab email gagal terkirim terlihat.
-  String _errorFor(ApiException e) {
-    final detail = _serverDetail(e.message);
-    final suffix = detail.isEmpty ? '' : '\n$detail';
-    switch (e.statusCode) {
-      case 400:
-        return 'Data pesan tidak valid. Periksa nama, email, dan pesan.$suffix';
-      case 404:
-        return 'Server belum mendukung form pesan. Perbarui backend Django.';
-      case 429:
-        return 'Terlalu banyak pesan. Coba lagi nanti.';
-      case 500:
-      case 502:
-      case 503:
-        return 'Server belum bisa mengirim email (status ${e.statusCode}). '
-            'Pesan belum terkirim.$suffix';
-      default:
-        return 'Pesan gagal dikirim (status ${e.statusCode}).$suffix';
-    }
-  }
-
-  /// Mengambil teks singkat dari badan error JSON (`detail`/`error`/`message`).
-  String _serverDetail(String body) {
-    try {
-      final decoded = jsonDecode(body);
-      if (decoded is Map<String, dynamic>) {
-        for (final key in const ['detail', 'error', 'message']) {
-          final value = decoded[key];
-          if (value is String && value.trim().isNotEmpty) {
-            return value.trim();
-          }
-        }
-      }
-    } catch (_) {
-      // Bukan JSON (mis. halaman error HTML): abaikan.
-    }
-    return '';
-  }
-
-  void _resetForm() {
-    _formKey.currentState!.reset();
-    _nameController.clear();
-    _emailController.clear();
-    _messageController.clear();
-    setState(() {});
   }
 
   @override
@@ -264,7 +233,7 @@ class _ContactPageState extends State<ContactPage> {
             ),
             const SizedBox(height: 12),
             OceanButton(
-              label: _isSending ? 'Mengirim...' : 'Kirim Pesan',
+              label: _isSending ? 'Membuka email...' : 'Kirim lewat Email',
               icon: Icons.send,
               onPressed: _submit,
             ),

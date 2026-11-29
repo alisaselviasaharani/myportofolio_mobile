@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:myportofolio_mobile/config.dart';
 
@@ -22,6 +23,30 @@ class GoogleAuthService {
   const GoogleAuthService._();
 
   static bool _initialized = false;
+
+  static const MethodChannel _signing = MethodChannel('myportofolio/signing');
+
+  /// SHA-1 sertifikat penandatangan APK yang sedang berjalan, atau `null`.
+  static Future<String?> appSha1() async {
+    try {
+      return await _signing.invokeMethod<String>('sha1');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Menambahkan package name dan SHA-1 aplikasi ini ke [reason], supaya bisa
+  /// langsung didaftarkan di OAuth client Android (Google Cloud Console).
+  static Future<String> _withAppIdentity(String reason) async {
+    final sha1 = await appSha1();
+    final text =
+        '$reason\nPackage: $androidPackageName\n'
+        'SHA-1: ${sha1 ?? '(tidak terbaca)'}\n'
+        'Daftarkan keduanya di OAuth client Android (project Google Cloud '
+        'yang sama dengan Web client).';
+    debugPrint('[GoogleSignIn] $text');
+    return text;
+  }
 
   static Future<String?> getIdToken() async {
     if (kIsWeb) {
@@ -53,20 +78,17 @@ class GoogleAuthService {
       }
       return idToken;
     } on GoogleSignInException catch (e) {
-      // Pengguna menutup pemilih akun: bukan error.
-      if (e.code == GoogleSignInExceptionCode.canceled) return null;
-      if (e.code == GoogleSignInExceptionCode.clientConfigurationError ||
-          e.code == GoogleSignInExceptionCode.providerConfigurationError) {
-        throw GoogleAuthUnavailable(
-          'Konfigurasi Google belum cocok (${e.code.name}). Pastikan di Google '
-          'Cloud Console ada OAuth client Android dengan package name '
-          '$androidPackageName dan SHA-1 sertifikat penandatangan APK ini.',
-        );
-      }
-      throw GoogleAuthUnavailable(
-        'Masuk dengan Google gagal (${e.code.name}'
-        '${e.description == null ? '' : ': ${e.description}'}).',
-      );
+      final code = e.code.name;
+      final detail = e.description == null ? code : '$code: ${e.description}';
+      debugPrint('[GoogleSignIn] gagal ($detail) ${e.details ?? ''}');
+      // Di Android, konfigurasi yang salah (SHA-1/package tidak cocok) sering
+      // dilaporkan sebagai "canceled", jadi pesan tidak boleh disembunyikan.
+      final reason = e.code == GoogleSignInExceptionCode.canceled
+          ? 'Masuk dengan Google dibatalkan atau ditolak ($detail). Jika kamu '
+                'tidak menutupnya sendiri, hampir pasti OAuth client Android '
+                'belum cocok.'
+          : 'Masuk dengan Google gagal ($detail).';
+      throw GoogleAuthUnavailable(await _withAppIdentity(reason));
     }
   }
 }
