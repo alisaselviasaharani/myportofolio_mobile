@@ -51,8 +51,10 @@ class NotificationScreen extends StatelessWidget {
             IconButton(
               key: const Key('clearNotificationsButton'),
               tooltip: strings.get('clearAll'),
-              icon: const Icon(Icons.delete_sweep_outlined,
-                  color: Colors.white),
+              icon: const Icon(
+                Icons.delete_sweep_outlined,
+                color: Colors.white,
+              ),
               onPressed: state.clear,
             ),
         ],
@@ -182,8 +184,9 @@ class _NotificationTile extends StatelessWidget {
                       Text(
                         item.title,
                         style: TextStyle(
-                          fontWeight:
-                              item.read ? FontWeight.w600 : FontWeight.w800,
+                          fontWeight: item.read
+                              ? FontWeight.w600
+                              : FontWeight.w800,
                           fontSize: 15,
                           color: OceanColors.navy,
                         ),

@@ -322,11 +322,7 @@ class SocialCircleButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
-          child: SizedBox(
-            width: 54,
-            height: 54,
-            child: Center(child: child),
-          ),
+          child: SizedBox(width: 54, height: 54, child: Center(child: child)),
         ),
       ),
     );

@@ -1,4 +1,3 @@
-
 /// Model untuk satu notifikasi di dalam aplikasi.
 class AppNotification {
   const AppNotification({
@@ -16,9 +15,7 @@ class AppNotification {
   final bool read;
 
   /// Membuat salinan notifikasi dengan perubahan tertentu.
-  AppNotification copyWith({
-    bool? read,
-  }) {
+  AppNotification copyWith({bool? read}) {
     return AppNotification(
       id: id,
       title: title,

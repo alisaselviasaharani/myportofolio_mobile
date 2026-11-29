@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/reset_password_screen.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
@@ -16,8 +15,7 @@ class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
   @override
-  State<ForgotPasswordScreen> createState() =>
-      _ForgotPasswordScreenState();
+  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
@@ -79,9 +77,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final goToReset = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: const Text(
           'Cek emailmu',
           style: TextStyle(
@@ -117,9 +113,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Future<void> _openReset() async {
     await Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (_) => const ResetPasswordScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const ResetPasswordScreen()),
     );
   }
 
@@ -129,7 +123,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       formKey: _formKey,
       headerStyle: AuthHeaderStyle.centered,
       title: 'Lupa Kata Sandi?',
-      subtitle: 'Masukkan email terdaftar,\nkami akan mengirimkan\n'
+      subtitle:
+          'Masukkan email terdaftar,\nkami akan mengirimkan\n'
           'kode untuk mengatur ulang\nkata sandi.',
       mascot: const EnvelopeMascot(width: 112),
       children: [
@@ -140,9 +135,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           icon: Icons.mail_outline,
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.done,
-          autofillHints: const [
-            AutofillHints.email,
-          ],
+          autofillHints: const [AutofillHints.email],
           onSubmitted: (_) => _submit(),
           validator: FormValidators.requiredEmail,
         ),

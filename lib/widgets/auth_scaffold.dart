@@ -43,11 +43,7 @@ class AuthScaffold extends StatelessWidget {
 
     Widget content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _header(),
-        const SizedBox(height: 20),
-        ...children,
-      ],
+      children: [_header(), const SizedBox(height: 20), ...children],
     );
     if (formKey != null) {
       content = Form(key: formKey, child: content);
@@ -77,14 +73,14 @@ class AuthScaffold extends StatelessWidget {
                       alignment: Alignment.bottomCenter,
                       errorBuilder: (context, error, stackTrace) =>
                           const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0xFF8EE3F7), Color(0xFFC9F4FC)],
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0xFF8EE3F7), Color(0xFFC9F4FC)],
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
                     ),
                   ),
                   const DecoratedBox(

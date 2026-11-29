@@ -46,7 +46,10 @@ void main() {
     });
 
     test('masih aktif tanpa tanggal selesai menampilkan Sekarang', () {
-      expect(formatMonthPeriod(start, null, isCurrent: true), 'Sep 2023 – Sekarang');
+      expect(
+        formatMonthPeriod(start, null, isCurrent: true),
+        'Sep 2023 – Sekarang',
+      );
     });
 
     test('tidak aktif tanpa tanggal selesai hanya bulan mulai', () {
@@ -75,7 +78,10 @@ void ongoingTests() {
       expect(isPeriodOngoing('5 Nov 2020 - 10 Des 2021', now: now), isFalse);
     });
     test('nama bulan penuh, bahasa Inggris, dan hanya tahun dibaca', () {
-      expect(isPeriodOngoing('19 Okt 2026 - 27 November 2027', now: now), isTrue);
+      expect(
+        isPeriodOngoing('19 Okt 2026 - 27 November 2027', now: now),
+        isTrue,
+      );
       expect(isPeriodOngoing('September 2023 - June 2027', now: now), isTrue);
       expect(isPeriodOngoing('2023 - 2027', now: now), isTrue);
       expect(isPeriodOngoing('2019 s/d 2022', now: now), isFalse);

@@ -18,7 +18,8 @@ final Education _ui = Education(
   endDate: DateTime(2027, 6, 1),
   isCurrent: true,
   period: 'Sep 2023 – Jun 2027',
-  description: 'Program studi Ilmu Komputer yang berfokus pada perangkat lunak.',
+  description:
+      'Program studi Ilmu Komputer yang berfokus pada perangkat lunak.',
   courses: const ['Algoritma', 'Struktur Data', 'Basis Data'],
 );
 

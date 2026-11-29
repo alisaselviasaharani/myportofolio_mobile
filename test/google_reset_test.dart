@@ -114,7 +114,9 @@ void main() {
       expect(auth.isLoggedIn, isFalse);
     });
 
-    testWidgets('server menolak token (400): pesan ditampilkan', (tester) async {
+    testWidgets('server menolak token (400): pesan ditampilkan', (
+      tester,
+    ) async {
       final auth = await _open(
         tester,
         LoginScreen(googleIdTokenProvider: () async => 'idtok'),
@@ -123,7 +125,10 @@ void main() {
 
       await _tapGoogle(tester);
 
-      expect(find.text('Akun Google tidak dapat diverifikasi.'), findsOneWidget);
+      expect(
+        find.text('Akun Google tidak dapat diverifikasi.'),
+        findsOneWidget,
+      );
       expect(auth.isLoggedIn, isFalse);
       expect(find.byType(LoginScreen), findsOneWidget);
     });
@@ -133,7 +138,9 @@ void main() {
     Future<void> type(WidgetTester tester, String key, String text) =>
         tester.enterText(find.byKey(Key(key)), text);
 
-    testWidgets('kode uid.token dipecah dan dikirim ke backend', (tester) async {
+    testWidgets('kode uid.token dipecah dan dikirim ke backend', (
+      tester,
+    ) async {
       await _open(
         tester,
         const ResetPasswordScreen(),
@@ -155,7 +162,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ResetPasswordScreen), findsNothing);
-      expect(find.text('Kata sandi diperbarui. Silakan masuk.'), findsOneWidget);
+      expect(
+        find.text('Kata sandi diperbarui. Silakan masuk.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('kode tanpa titik ditolak sebelum dikirim', (tester) async {

@@ -406,10 +406,6 @@ class _TrophyArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Icon(
-      Icons.emoji_events,
-      size: 220,
-      color: Color(0xFFF5B301),
-    );
+    return const Icon(Icons.emoji_events, size: 220, color: Color(0xFFF5B301));
   }
 }

@@ -377,7 +377,10 @@ void main() {
       await _tapButton(tester, 'Simpan Kata Sandi');
 
       expect(find.byType(ResetPasswordScreen), findsNothing);
-      expect(find.text('Kata sandi diperbarui. Silakan masuk.'), findsOneWidget);
+      expect(
+        find.text('Kata sandi diperbarui. Silakan masuk.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('tautan kedaluwarsa (400): pesan error dan tetap di halaman', (

@@ -313,7 +313,11 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.school_outlined, color: OceanColors.deep, size: 40),
+            const Icon(
+              Icons.school_outlined,
+              color: OceanColors.deep,
+              size: 40,
+            ),
             const SizedBox(height: 8),
             Text(
               message,
@@ -352,7 +356,10 @@ class _AddPill extends StatelessWidget {
           colors: [OceanColors.purpleStart, OceanColors.purpleEnd],
         ),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 2),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.85),
+          width: 2,
+        ),
         boxShadow: [
           BoxShadow(
             color: OceanColors.purpleEnd.withValues(alpha: 0.4),

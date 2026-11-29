@@ -89,7 +89,8 @@ class AppStrings {
     'comingSoon': 'akan hadir di tahap berikutnya.',
     'close': 'Tutup',
     'notificationsOn': 'Aktifkan notifikasi',
-    'noNotifications': 'Belum ada notifikasi.\nNotifikasi muncul saat kamu menyimpan data.',
+    'noNotifications':
+        'Belum ada notifikasi.\nNotifikasi muncul saat kamu menyimpan data.',
     'markAllRead': 'Tandai semua dibaca',
     'clearAll': 'Hapus semua',
     'justNow': 'Baru saja',

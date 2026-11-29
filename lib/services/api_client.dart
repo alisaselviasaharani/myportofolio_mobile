@@ -229,7 +229,10 @@ class ApiClient {
     return Experience.fromJson(json);
   }
 
-  Future<void> deleteExperience(Experience experience, {required String token}) {
+  Future<void> deleteExperience(
+    Experience experience, {
+    required String token,
+  }) {
     return _delete('$_experiencesPath${experience.id}/', token: token);
   }
 

@@ -138,7 +138,10 @@ void main() {
     await tester.tap(_saveButton);
     await tester.pump();
 
-    expect(find.text('Setiap mata kuliah maksimal 50 karakter!'), findsOneWidget);
+    expect(
+      find.text('Setiap mata kuliah maksimal 50 karakter!'),
+      findsOneWidget,
+    );
     expect(find.byType(Dialog), findsNothing);
   });
 

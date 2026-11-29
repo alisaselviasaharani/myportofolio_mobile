@@ -62,7 +62,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         authErrorMessage(
           e,
           failed: 'Pendaftaran gagal',
-          rejected: 'Pendaftaran ditolak. Email atau username mungkin sudah '
+          rejected:
+              'Pendaftaran ditolak. Email atau username mungkin sudah '
               'dipakai.',
         ),
       );
@@ -142,11 +143,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               FormValidators.confirmPassword(value, _password.text),
         ),
         const SizedBox(height: 22),
-        AuthButton(
-          label: 'Daftar',
-          loading: _isSubmitting,
-          onPressed: _submit,
-        ),
+        AuthButton(label: 'Daftar', loading: _isSubmitting, onPressed: _submit),
         const SizedBox(height: 16),
         AuthPrompt(
           question: 'Sudah punya akun?',

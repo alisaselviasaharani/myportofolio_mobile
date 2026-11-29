@@ -4,10 +4,11 @@ import 'package:myportofolio_mobile/utils/course_parser.dart';
 void main() {
   group('parseCourses', () {
     test('memisahkan dengan koma dan memangkas spasi', () {
-      expect(
-        parseCourses(' Algoritma , Basis Data,Struktur Data '),
-        ['Algoritma', 'Basis Data', 'Struktur Data'],
-      );
+      expect(parseCourses(' Algoritma , Basis Data,Struktur Data '), [
+        'Algoritma',
+        'Basis Data',
+        'Struktur Data',
+      ]);
     });
 
     test('membuang isian kosong dan duplikat', () {

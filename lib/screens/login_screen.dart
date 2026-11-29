@@ -182,10 +182,8 @@ class _LoginScreenState extends State<LoginScreen> {
           keyboardType: TextInputType.text,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.username],
-          validator: (value) => FormValidators.requiredText(
-            value,
-            fieldName: 'Username',
-          ),
+          validator: (value) =>
+              FormValidators.requiredText(value, fieldName: 'Username'),
         ),
         const SizedBox(height: 14),
         AuthTextField(
@@ -217,10 +215,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       onChanged: (value) =>
                           setState(() => _remember = value ?? false),
                       activeColor: AuthColors.purpleEnd,
-                      side: const BorderSide(
-                        color: OceanColors.navy,
-                        width: 2,
-                      ),
+                      side: const BorderSide(color: OceanColors.navy, width: 2),
                       visualDensity: VisualDensity.compact,
                     ),
                     const Flexible(
@@ -245,11 +240,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ],
         ),
         const SizedBox(height: 14),
-        AuthButton(
-          label: 'Masuk',
-          loading: _isSubmitting,
-          onPressed: _submit,
-        ),
+        AuthButton(label: 'Masuk', loading: _isSubmitting, onPressed: _submit),
         const SizedBox(height: 24),
         const AuthDivider(label: 'atau masuk dengan'),
         const SizedBox(height: 16),

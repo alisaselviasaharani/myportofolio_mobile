@@ -79,9 +79,8 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
   bool get _isEditing => widget.experience != null;
 
   /// Pilihan tipe; tipe dari server yang tidak ada di daftar tetap ditampilkan.
-  List<String> get _typeOptions => _types.contains(_type)
-      ? _types
-      : [..._types, _type];
+  List<String> get _typeOptions =>
+      _types.contains(_type) ? _types : [..._types, _type];
 
   @override
   void initState() {
