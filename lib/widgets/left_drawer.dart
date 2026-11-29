@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/l10n/app_strings.dart';
 import 'package:myportofolio_mobile/screens/about_page.dart';
 import 'package:myportofolio_mobile/screens/achievement_form.dart';
 import 'package:myportofolio_mobile/screens/achievement_list_screen.dart';
@@ -63,13 +64,19 @@ class LeftDrawer extends StatelessWidget {
   Future<void> _login(BuildContext context) async {
     final loggedIn = await ensureLoggedIn(context);
     if (!loggedIn || !context.mounted) return;
-    showInfoSnackBar(context, 'Berhasil login.');
+    showInfoSnackBar(
+      context,
+      AppStrings.of(context, listen: false).get('loginSuccess'),
+    );
     Navigator.pop(context);
   }
 
   /// Logout: cabut token di server (apa pun hasilnya sesi lokal dibersihkan),
   /// lalu kembali ke halaman Login.
-  Future<void> _logout(BuildContext context) => logoutAndShowLogin(context);
+  Future<void> _logout(BuildContext context) => logoutAndShowLogin(
+    context,
+    message: AppStrings.of(context, listen: false).loggedOut,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +85,7 @@ class LeftDrawer extends StatelessWidget {
     final isLoggedIn = auth.isLoggedIn;
     // Tile Add ... hanya untuk superuser (tamu masih melihatnya dan diminta login).
     final showWrite = auth.showWriteActions;
+    final strings = AppStrings.of(context);
     return Drawer(
       backgroundColor: const Color(0xFFE6F6FC),
       width: 310,
@@ -92,40 +100,40 @@ class LeftDrawer extends StatelessWidget {
                 const SizedBox(height: 10),
                 _DrawerTile(
                   icon: Icons.home_outlined,
-                  title: 'Home',
+                  title: strings.get('Home'),
                   selected: selected == DrawerDestination.home,
                   onTap: () => _go(context, MyHomePage()),
                 ),
                 if (showWrite)
                   _DrawerTile(
                     icon: Icons.school_outlined,
-                    title: 'Add Education',
+                    title: strings.get('Add Education'),
                     selected: selected == DrawerDestination.education,
                     onTap: () =>
                         _goProtected(context, const EducationFormPage()),
                   ),
                 _DrawerTile(
                   icon: Icons.history_edu_outlined,
-                  title: 'My Education',
+                  title: strings.get('My Education'),
                   selected: selected == DrawerDestination.educationList,
                   onTap: () => _go(context, const EducationListScreen()),
                 ),
                 _DrawerTile(
                   icon: Icons.work_history_outlined,
-                  title: 'My Experience',
+                  title: strings.get('My Experience'),
                   selected: selected == DrawerDestination.experienceList,
                   onTap: () => _go(context, const ExperienceListScreen()),
                 ),
                 _DrawerTile(
                   icon: Icons.military_tech_outlined,
-                  title: 'My Certification',
+                  title: strings.get('My Certification'),
                   selected: selected == DrawerDestination.certificationList,
                   onTap: () => _go(context, const AchievementListScreen()),
                 ),
                 if (showWrite)
                   _DrawerTile(
                     icon: Icons.work_outline,
-                    title: 'Add Experience',
+                    title: strings.get('Add Experience'),
                     selected: selected == DrawerDestination.experience,
                     onTap: () =>
                         _goProtected(context, const ExperienceFormPage()),
@@ -133,20 +141,20 @@ class LeftDrawer extends StatelessWidget {
                 if (showWrite)
                   _DrawerTile(
                     icon: Icons.workspace_premium_outlined,
-                    title: 'Add Certification',
+                    title: strings.get('Add Certification'),
                     selected: selected == DrawerDestination.certification,
                     onTap: () =>
                         _goProtected(context, const AchievementFormPage()),
                   ),
                 _DrawerTile(
                   icon: Icons.psychology_outlined,
-                  title: 'My Skills',
+                  title: strings.get('My Skills'),
                   selected: selected == DrawerDestination.skills,
                   onTap: () => _go(context, const SkillsPage()),
                 ),
                 _DrawerTile(
                   icon: Icons.contact_mail_outlined,
-                  title: 'Contact Me',
+                  title: strings.get('Contact Me'),
                   selected: selected == DrawerDestination.contact,
                   onTap: () => _go(context, const ContactPage()),
                 ),
@@ -156,27 +164,27 @@ class LeftDrawer extends StatelessWidget {
                 ),
                 _DrawerTile(
                   icon: Icons.info_outline,
-                  title: 'About',
+                  title: strings.get('About Me'),
                   selected: selected == DrawerDestination.about,
                   onTap: () => _go(context, const AboutPage()),
                 ),
                 _DrawerTile(
                   icon: Icons.settings_outlined,
-                  title: 'Settings',
+                  title: strings.settings,
                   selected: selected == DrawerDestination.settings,
                   onTap: () => _go(context, const SettingsScreen()),
                 ),
                 if (isLoggedIn)
                   _DrawerTile(
                     icon: Icons.logout,
-                    title: 'Logout',
+                    title: strings.get('Logout'),
                     selected: false,
                     onTap: () => _logout(context),
                   )
                 else
                   _DrawerTile(
                     icon: Icons.login,
-                    title: 'Login',
+                    title: strings.get('Login'),
                     selected: false,
                     onTap: () => _login(context),
                   ),

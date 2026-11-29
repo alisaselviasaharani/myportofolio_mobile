@@ -33,7 +33,7 @@ void main() {
       _useTallScreen(tester);
       await tester.pumpWidget(_app(const AboutPage()));
 
-      expect(find.text('About Me'), findsOneWidget);
+      expect(find.text('Tentang Saya'), findsOneWidget);
       expect(find.text('Alisa Selvia Saharani'), findsOneWidget);
       expect(find.text('2506618433'), findsOneWidget);
       expect(find.text('S1 Ilmu Komputer'), findsOneWidget);
@@ -101,7 +101,10 @@ void main() {
       await tester.tap(find.byTooltip('Open navigation menu'));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.descendant(of: find.byType(Drawer), matching: find.text('About')),
+        find.descendant(
+          of: find.byType(Drawer),
+          matching: find.text('Tentang Saya'),
+        ),
       );
       await tester.pumpAndSettle();
 

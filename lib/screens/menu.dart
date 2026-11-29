@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/l10n/app_strings.dart';
 import 'package:myportofolio_mobile/data/portfolio_store.dart';
 import 'package:myportofolio_mobile/models/achievement.dart';
 import 'package:myportofolio_mobile/models/education.dart';
@@ -174,6 +175,7 @@ class _AuthCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLoggedIn = context.watch<AuthState>().isLoggedIn;
+    final strings = AppStrings.of(context);
     if (isLoggedIn) {
       return ItemCard(
         ItemHomepage(
@@ -186,7 +188,7 @@ class _AuthCard extends StatelessWidget {
             await context.read<AuthState>().logout();
             messenger
               ..hideCurrentSnackBar()
-              ..showSnackBar(const SnackBar(content: Text('Berhasil logout.')));
+              ..showSnackBar(SnackBar(content: Text(strings.loggedOut)));
           },
         ),
       );
@@ -200,7 +202,7 @@ class _AuthCard extends StatelessWidget {
         onTap: (context) async {
           final loggedIn = await ensureLoggedIn(context);
           if (loggedIn && context.mounted) {
-            showInfoSnackBar(context, 'Berhasil login.');
+            showInfoSnackBar(context, strings.get('loginSuccess'));
           }
         },
       ),
@@ -234,6 +236,7 @@ class _HeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -264,22 +267,21 @@ class _HeroCard extends StatelessWidget {
               ),
             ],
           ),
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "Hi, I'm Alisa! 👋",
-                style: TextStyle(
+                strings.get('heroGreeting'),
+                style: const TextStyle(
                   fontSize: 26.0,
                   fontWeight: FontWeight.w800,
                   color: OceanColors.navy,
                 ),
               ),
-              SizedBox(height: 6.0),
+              const SizedBox(height: 6.0),
               Text(
-                'Computer Science student at Universitas Indonesia.\n'
-                'Welcome to my little corner of the sea! 🌊\n',
-                style: TextStyle(fontSize: 12.0, color: Colors.black54),
+                strings.get('heroBody'),
+                style: const TextStyle(fontSize: 12.0, color: Colors.black54),
               ),
             ],
           ),
@@ -311,6 +313,7 @@ class _PortfolioSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     final store = PortfolioStore.instance;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,7 +359,7 @@ class _PortfolioSection extends StatelessWidget {
             icon: Icons.school,
             color: const Color(0xFFCFEFFA),
             iconColor: const Color(0xFF4A3FA8),
-            title: 'Education',
+            title: strings.get('Education'),
             count: list.length,
             onTap: () => Navigator.push(
               context,
@@ -372,7 +375,7 @@ class _PortfolioSection extends StatelessWidget {
             icon: Icons.work,
             color: const Color(0xFFCFEFFA),
             iconColor: const Color(0xFF4A56C4),
-            title: 'Experience',
+            title: strings.get('Experience'),
             count: count,
             onTap: () => Navigator.push(
               context,
@@ -388,7 +391,7 @@ class _PortfolioSection extends StatelessWidget {
             icon: Icons.workspace_premium,
             color: const Color(0xFFE9D8FA),
             iconColor: const Color(0xFF9A3FC4),
-            title: 'Certifications',
+            title: strings.get('Certifications'),
             count: list.length,
             onTap: () => Navigator.push(
               context,
@@ -424,6 +427,7 @@ class _PortfolioTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
@@ -476,7 +480,7 @@ class _PortfolioTile extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '$count ${count == 1 ? 'item' : 'items'}',
+                        '$count ${strings.get(count == 1 ? 'item' : 'items')}',
                         style: const TextStyle(
                           fontSize: 14,
                           color: OceanColors.navy,

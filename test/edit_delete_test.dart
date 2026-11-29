@@ -72,11 +72,8 @@ Future<void> _open(
       providers: [
         Provider.value(value: client),
         ChangeNotifierProvider(
-          create: (_) => AuthState(
-            client,
-            initialToken: 'tok',
-            initialIsSuperuser: true,
-          ),
+          create: (_) =>
+              AuthState(client, initialToken: 'tok', initialIsSuperuser: true),
         ),
       ],
       child: MaterialApp(

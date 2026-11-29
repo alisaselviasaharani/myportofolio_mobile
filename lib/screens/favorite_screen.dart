@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/l10n/app_strings.dart';
 import 'package:myportofolio_mobile/data/portfolio_store.dart';
 import 'package:myportofolio_mobile/models/education.dart';
 import 'package:myportofolio_mobile/screens/education_detail_screen.dart';
@@ -15,11 +16,12 @@ class FavoriteScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     final top = MediaQuery.paddingOf(context).top + oceanAppBarHeight;
     return Scaffold(
       extendBodyBehindAppBar: true,
       extendBody: true,
-      appBar: oceanAppBar(title: 'Favorit', centerTitle: true),
+      appBar: oceanAppBar(title: strings.get('favorites'), centerTitle: true),
       bottomNavigationBar: const OceanBottomBar(favoriteSelected: true),
       body: OceanBackground(
         child: Center(
@@ -62,6 +64,7 @@ class _EmptyFavorites extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     return Center(
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 32),
@@ -71,25 +74,25 @@ class _EmptyFavorites extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: Colors.white),
         ),
-        child: const Column(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.star_border, color: OceanColors.deep, size: 40),
-            SizedBox(height: 8),
+            const Icon(Icons.star_border, color: OceanColors.deep, size: 40),
+            const SizedBox(height: 8),
             Text(
-              'Belum ada pendidikan favorit.',
+              strings.get('noFavorites'),
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
                 color: OceanColors.navy,
               ),
             ),
-            SizedBox(height: 4),
+            const SizedBox(height: 4),
             Text(
-              'Tekan ikon bintang di halaman detail untuk menandai.',
+              strings.get('noFavoritesHint'),
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, color: OceanColors.navy),
+              style: const TextStyle(fontSize: 14, color: OceanColors.navy),
             ),
           ],
         ),

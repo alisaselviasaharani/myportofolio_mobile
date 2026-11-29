@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/l10n/app_strings.dart';
 import 'package:myportofolio_mobile/data/portfolio_store.dart';
 import 'package:myportofolio_mobile/models/user_profile.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
@@ -108,12 +109,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) {
         return;
       }
-      showInfoSnackBar(context, 'Berhasil logout.');
+      showInfoSnackBar(
+        context,
+        AppStrings.of(context, listen: false).loggedOut,
+      );
       return;
     }
     final loggedIn = await ensureLoggedIn(context);
     if (loggedIn && mounted) {
-      showInfoSnackBar(context, 'Berhasil login.');
+      showInfoSnackBar(
+        context,
+        AppStrings.of(context, listen: false).get('loginSuccess'),
+      );
     }
   }
 
@@ -121,11 +128,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top + oceanAppBarHeight;
     final isLoggedIn = context.watch<AuthState>().isLoggedIn;
+    final strings = AppStrings.of(context);
     final store = PortfolioStore.instance;
     return Scaffold(
       extendBodyBehindAppBar: true,
       extendBody: true,
-      appBar: oceanAppBar(title: 'Profil', centerTitle: true),
+      appBar: oceanAppBar(title: strings.get('profile'), centerTitle: true),
       bottomNavigationBar: const OceanBottomBar(profileSelected: true),
       body: OceanBackground(
         child: SingleChildScrollView(
@@ -158,7 +166,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               Expanded(
                                 child: _StatTile(
                                   icon: Icons.school,
-                                  label: 'Education',
+                                  label: strings.get('Education'),
                                   count: store.educations.value.length,
                                 ),
                               ),
@@ -166,7 +174,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               Expanded(
                                 child: _StatTile(
                                   icon: Icons.work,
-                                  label: 'Experience',
+                                  label: strings.get('Experience'),
                                   count: store.experienceCount.value,
                                 ),
                               ),
@@ -178,7 +186,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               Expanded(
                                 child: _StatTile(
                                   icon: Icons.workspace_premium,
-                                  label: 'Certifications',
+                                  label: strings.get('Certifications'),
                                   count: store.achievements.value.length,
                                 ),
                               ),
@@ -186,7 +194,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               Expanded(
                                 child: _StatTile(
                                   icon: Icons.star,
-                                  label: 'Favorit',
+                                  label: strings.get('favorites'),
                                   count: store.favorites.value.length,
                                 ),
                               ),
@@ -199,7 +207,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 36),
                       child: OceanButton(
-                        label: isLoggedIn ? 'Logout' : 'Login',
+                        label: strings.get(isLoggedIn ? 'Logout' : 'Login'),
                         icon: isLoggedIn ? Icons.logout : Icons.login,
                         onPressed: () => _toggleAuth(isLoggedIn),
                       ),
@@ -244,7 +252,7 @@ class _IdentityCard extends StatelessWidget {
     );
   }
 
-  List<Widget> _content() {
+  List<Widget> _content(AppStrings strings) {
     final profile = this.profile;
     if (!isLoggedIn) {
       return [
@@ -252,18 +260,18 @@ class _IdentityCard extends StatelessWidget {
           const Icon(Icons.person_outline, size: 48, color: OceanColors.navy),
         ),
         const SizedBox(height: 12),
-        const Text(
-          'Belum login',
-          style: TextStyle(
+        Text(
+          strings.get('profileNotLoggedIn'),
+          style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w800,
             color: OceanColors.navy,
           ),
         ),
-        const Text(
-          'Login untuk melihat profil akunmu.',
+        Text(
+          strings.get('profileLoginHint'),
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, color: OceanColors.navy),
+          style: const TextStyle(fontSize: 15, color: OceanColors.navy),
         ),
       ];
     }
@@ -276,9 +284,9 @@ class _IdentityCard extends StatelessWidget {
         if (loading)
           const CircularProgressIndicator()
         else if (failed) ...[
-          const Text(
-            'Gagal memuat profil.',
-            style: TextStyle(
+          Text(
+            strings.get('profileLoadFailed'),
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
               color: OceanColors.navy,
@@ -288,7 +296,7 @@ class _IdentityCard extends StatelessWidget {
             key: const Key('retryProfileButton'),
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: const Text('Retry'),
+            label: Text(strings.get('retry')),
           ),
         ],
       ];
@@ -329,6 +337,7 @@ class _IdentityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
@@ -351,7 +360,7 @@ class _IdentityCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(children: _content()),
+      child: Column(children: _content(strings)),
     );
   }
 }

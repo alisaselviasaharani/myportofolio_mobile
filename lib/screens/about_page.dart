@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/l10n/app_strings.dart';
 import 'package:myportofolio_mobile/screens/achievement_list_screen.dart';
 import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
@@ -32,13 +33,7 @@ class AboutPage extends StatelessWidget {
   final LinkLauncher? linkLauncher;
 
   static const String name = 'Alisa Selvia Saharani';
-  static const String kicker = 'Computer Science · Universitas Indonesia';
-  static const String bio =
-      'Computer Science student at Universitas Indonesia who is interested '
-      'in learning, exploring new things, and developing skills in '
-      'technology and data.';
   static const String npm = '2506618433';
-  static const String studyProgram = 'S1 Ilmu Komputer';
 
   static final List<_Social> _socials = [
     _Social(
@@ -65,7 +60,11 @@ class AboutPage extends StatelessWidget {
   ];
 
   /// Membuka [social]. Jika gagal, alamatnya disalin agar bisa ditempel.
-  Future<void> _open(BuildContext context, _Social social) async {
+  Future<void> _open(
+    BuildContext context,
+    _Social social,
+    AppStrings strings,
+  ) async {
     var opened = false;
     try {
       opened = await (linkLauncher ?? _launchLink)(social.uri);
@@ -82,7 +81,7 @@ class AboutPage extends StatelessWidget {
     );
     showInfoSnackBar(
       context,
-      '${social.name} tidak bisa dibuka. Alamatnya disalin: ${social.uri}',
+      '${social.name} ${strings.get('linkFailed')} ${social.uri}',
     );
   }
 
@@ -92,6 +91,7 @@ class AboutPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     final top = MediaQuery.paddingOf(context).top + oceanAppBarHeight;
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -112,19 +112,18 @@ class AboutPage extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(16, top + 10, 16, 120),
                 child: Column(
                   children: [
-                    const HeroBanner(
+                    HeroBanner(
                       mascotAsset: 'assets/images/nailong_swim.gif',
                       mascotWidth: 118,
                       sparkles: true,
-                      title: 'About Me',
-                      subtitle:
-                          'Sedikit cerita tentang saya\ndan perjalanan saya.',
-                      decoration: ClownfishMascot(width: 48),
+                      title: strings.get('About Me'),
+                      subtitle: strings.get('aboutSubtitle'),
+                      decoration: const ClownfishMascot(width: 48),
                     ),
                     const SizedBox(height: 14),
-                    _buildProfileCard(context),
+                    _buildProfileCard(context, strings),
                     const SizedBox(height: 14),
-                    _buildShortcuts(context),
+                    _buildShortcuts(context, strings),
                     const SizedBox(height: 16),
                     const Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -143,7 +142,7 @@ class AboutPage extends StatelessWidget {
     );
   }
 
-  Widget _buildProfileCard(BuildContext context) {
+  Widget _buildProfileCard(BuildContext context, AppStrings strings) {
     return GlassPanel(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 18),
       child: Column(
@@ -157,10 +156,10 @@ class AboutPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            kicker,
+          Text(
+            strings.get('aboutKicker'),
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w800,
               color: OceanColors.deep,
@@ -177,10 +176,10 @@ class AboutPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-            bio,
+          Text(
+            strings.get('aboutBio'),
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 14,
               height: 1.4,
               fontWeight: FontWeight.w600,
@@ -188,14 +187,17 @@ class AboutPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const Row(
+          Row(
             children: [
-              Expanded(
+              const Expanded(
                 child: _Fact(label: 'NPM', value: npm),
               ),
-              SizedBox(width: 10),
+              const SizedBox(width: 10),
               Expanded(
-                child: _Fact(label: 'Program', value: studyProgram),
+                child: _Fact(
+                  label: strings.get('Program'),
+                  value: strings.get('studyProgram'),
+                ),
               ),
             ],
           ),
@@ -208,7 +210,7 @@ class AboutPage extends StatelessWidget {
               for (final social in _socials)
                 _SocialChip(
                   social: social,
-                  onTap: () => _open(context, social),
+                  onTap: () => _open(context, social, strings),
                 ),
             ],
           ),
@@ -217,7 +219,7 @@ class AboutPage extends StatelessWidget {
     );
   }
 
-  Widget _buildShortcuts(BuildContext context) {
+  Widget _buildShortcuts(BuildContext context, AppStrings strings) {
     return GlassPanel(
       padding: const EdgeInsets.all(8),
       child: Column(
@@ -226,35 +228,32 @@ class AboutPage extends StatelessWidget {
             key: const Key('aboutEducation'),
             icon: Icons.school,
             color: const Color(0xFF6C4FD8),
-            title: 'Education',
-            description:
-                'Riwayat pendidikan dan pelatihan yang pernah saya ikuti.',
+            title: strings.get('Education'),
+            description: strings.get('aboutEducationDesc'),
             onTap: () => _push(context, const EducationListScreen()),
           ),
           _ShortcutRow(
             key: const Key('aboutExperience'),
             icon: Icons.work,
             color: const Color(0xFF4A56C4),
-            title: 'Experience',
-            description:
-                'Organisasi dan kegiatan yang membentuk perjalanan saya.',
+            title: strings.get('Experience'),
+            description: strings.get('aboutExperienceDesc'),
             onTap: () => _push(context, const ExperienceListScreen()),
           ),
           _ShortcutRow(
             key: const Key('aboutAchievements'),
             icon: Icons.emoji_events,
             color: const Color(0xFF9A3FC4),
-            title: 'Achievements',
-            description: 'Pencapaian dan penghargaan dari waktu ke waktu.',
+            title: strings.get('Achievements'),
+            description: strings.get('aboutAchievementsDesc'),
             onTap: () => _push(context, const AchievementListScreen()),
           ),
           _ShortcutRow(
             key: const Key('aboutSkills'),
             icon: Icons.psychology,
             color: const Color(0xFFE0409A),
-            title: 'Skills & Interests',
-            description:
-                'Kemampuan, tools yang dikuasai, dan hal yang saya sukai.',
+            title: strings.get('Skills & Interests'),
+            description: strings.get('aboutSkillsDesc'),
             onTap: () => _push(context, const SkillsPage()),
           ),
         ],

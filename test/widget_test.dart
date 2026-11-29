@@ -21,12 +21,12 @@ import 'package:provider/provider.dart';
 
 /// Kartu aksi di beranda beserta halaman tujuannya.
 const List<(String, Type)> _cards = [
-  ('Add Education', EducationFormPage),
-  ('My Education', EducationListScreen),
-  ('Add Experience', ExperienceFormPage),
-  ('Add Certification', AchievementFormPage),
-  ('My Skills', SkillsPage),
-  ('Contact Me', ContactPage),
+  ('Tambah Pendidikan', EducationFormPage),
+  ('Pendidikanku', EducationListScreen),
+  ('Tambah Pengalaman', ExperienceFormPage),
+  ('Tambah Sertifikasi', AchievementFormPage),
+  ('Keahlianku', SkillsPage),
+  ('Hubungi Saya', ContactPage),
 ];
 
 /// Halaman Add ... hanya untuk superuser: tamu diarahkan ke Login.
@@ -91,7 +91,7 @@ void main() {
     for (final (name, _) in _cards) {
       expect(find.text(name), findsOneWidget);
     }
-    for (final title in ['Education', 'Experience', 'Certifications']) {
+    for (final title in ['Pendidikan', 'Pengalaman', 'Sertifikasi']) {
       expect(find.text(title), findsOneWidget);
     }
   });
@@ -143,7 +143,7 @@ void main() {
 
       // Drawer yang sama tersedia di halaman form.
       await _openDrawer(tester);
-      await tester.tap(_inDrawer('Home'));
+      await tester.tap(_inDrawer('Beranda'));
       await tester.pumpAndSettle();
       expect(find.byType(MyHomePage), findsOneWidget);
       expect(find.byType(page), findsNothing);
@@ -194,9 +194,9 @@ void main() {
     );
     await tester.pumpWidget(MyApp(apiClient: ApiClient()));
 
-    expect(find.text('Education'), findsOneWidget);
+    expect(find.text('Pendidikan'), findsOneWidget);
     expect(find.text('1 item'), findsOneWidget);
-    expect(find.text('0 items'), findsNWidgets(2));
+    expect(find.text('0 item'), findsNWidgets(2));
   });
 
   testWidgets('Tile Education di My Portfolio membuka daftar pendidikan', (
@@ -205,8 +205,8 @@ void main() {
     _useTallScreen(tester);
     await tester.pumpWidget(MyApp(apiClient: ApiClient()));
 
-    await tester.ensureVisible(find.text('Education'));
-    await tester.tap(find.text('Education'));
+    await tester.ensureVisible(find.text('Pendidikan'));
+    await tester.tap(find.text('Pendidikan'));
     await tester.pumpAndSettle();
 
     expect(find.byType(EducationListScreen), findsOneWidget);
@@ -218,14 +218,14 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: SkillsPage()));
 
       for (final text in [
-        'My Skills',
-        'Technical Skills',
+        'Keahlianku',
+        'Keahlian Teknis',
         'Soft Skills',
-        'Tools & Others',
+        'Alat & Lainnya',
         'Python',
         'Java',
         'Git',
-        'Teamwork',
+        'Kerja Sama Tim',
         'GitHub',
       ]) {
         expect(find.text(text), findsOneWidget);
@@ -339,7 +339,7 @@ void main() {
       expect(find.text('Tambah data'), findsOneWidget);
 
       // Tamu yang memilih Add ... diminta login lebih dulu.
-      await tester.tap(find.text('Add Education'));
+      await tester.tap(find.text('Tambah Pendidikan'));
       await tester.pumpAndSettle();
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.byType(EducationFormPage), findsNothing);
