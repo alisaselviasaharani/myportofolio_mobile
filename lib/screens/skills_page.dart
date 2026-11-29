@@ -4,6 +4,7 @@ import 'package:myportofolio_mobile/widgets/illustrations.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/mascots.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
+import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/page_parts.dart';
 
 /// Halaman "My Skills": maskot, lalu tiga kartu kemampuan
@@ -39,19 +40,21 @@ class SkillsPage extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top + oceanAppBarHeight;
     return Scaffold(
       extendBodyBehindAppBar: true,
+      extendBody: true,
       appBar: oceanAppBar(
         title: 'My Portfolio',
         centerTitle: true,
         actions: const [OceanAvatarAction()],
       ),
       drawer: const LeftDrawer(selected: DrawerDestination.skills),
+      bottomNavigationBar: const OceanBottomBar(),
       body: OceanBackground(
         child: SingleChildScrollView(
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
               child: Padding(
-                padding: EdgeInsets.fromLTRB(16, top + 10, 16, 28),
+                padding: EdgeInsets.fromLTRB(16, top + 10, 16, 120),
                 child: Column(
                   children: [
                     const HeroBanner(

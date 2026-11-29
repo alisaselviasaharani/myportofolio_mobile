@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/config.dart';
@@ -7,6 +9,7 @@ import 'package:myportofolio_mobile/utils/validators.dart';
 import 'package:myportofolio_mobile/widgets/illustrations.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
+import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/ocean_button.dart';
 import 'package:myportofolio_mobile/widgets/page_parts.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -94,8 +97,9 @@ class _ContactPageState extends State<ContactPage> {
     if (!mounted) return;
 
     if (!opened) {
-      await Clipboard.setData(ClipboardData(text: message));
-      if (!mounted) return;
+      // Tidak di-await: di test (dan platform tanpa clipboard) panggilan ini
+      // bisa tidak pernah selesai, dan SnackBar tidak akan muncul.
+      unawaited(Clipboard.setData(ClipboardData(text: message)).catchError((_) {}));
       showInfoSnackBar(
         context,
         'Tidak ada aplikasi email yang bisa dibuka. Pesanmu sudah disalin; '
@@ -115,12 +119,17 @@ class _ContactPageState extends State<ContactPage> {
     final top = MediaQuery.paddingOf(context).top + oceanAppBarHeight;
     return Scaffold(
       extendBodyBehindAppBar: true,
+      extendBody: true,
       appBar: oceanAppBar(
         title: 'My Portfolio',
         centerTitle: true,
         actions: const [OceanAvatarAction()],
       ),
       drawer: const LeftDrawer(selected: DrawerDestination.contact),
+      // Disembunyikan saat papan ketik terbuka agar tidak menutupi isian.
+      bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
+          ? null
+          : const OceanBottomBar(),
       body: OceanBackground(
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -128,7 +137,7 @@ class _ContactPageState extends State<ContactPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
               child: Padding(
-                padding: EdgeInsets.fromLTRB(16, top + 10, 16, 28),
+                padding: EdgeInsets.fromLTRB(16, top + 10, 16, 120),
                 child: Column(
                   children: [
                     const HeroBanner(

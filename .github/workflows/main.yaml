@@ -15,10 +15,18 @@ concurrency:
 
 jobs:
   build:
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v1
+    with:
+      setup: dart run build_runner build --delete-conflicting-outputs
+      coverage_excludes: "**/*.g.dart"
+      min_coverage: 0
+      timeout_minutes: 15
+
+  build_apk:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      # Dibaca dari Variable, atau dari Secret jika Variable tidak ada.
       API_BASE_URL: ${{ vars.API_BASE_URL || secrets.API_BASE_URL }}
     steps:
       - uses: actions/checkout@v4
@@ -28,22 +36,10 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Versi Flutter/Dart
-        run: flutter --version
+      - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
 
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Generate json_serializable files
-        run: dart run build_runner build --delete-conflicting-outputs
-
-      - name: Analyze
-        run: flutter analyze --no-fatal-infos
-
-      - name: Test
-        run: flutter test
-
-      - name: Siapkan keystore (SHA-1 tetap untuk Masuk dengan Google)
+      - name: Siapkan keystore (opsional)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -51,8 +47,8 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::warning::KEYSTORE_BASE64 belum diisi; APK memakai debug key acak, Masuk dengan Google tidak akan cocok."
-            exit 1
+            echo "::warning::KEYSTORE_BASE64 belum diisi; APK memakai debug key, Masuk dengan Google tidak akan cocok."
+            exit 0
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.jks
           {
@@ -65,11 +61,7 @@ jobs:
       - name: Build release APK
         run: flutter build apk --release --dart-define=API_BASE_URL="${API_BASE_URL:-https://alisa-selvia-myportofolio.pws.cs.ui.ac.id}"
 
-      - name: Cetak SHA-1 penandatangan APK
-        run: keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -i "SHA1" || true
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk

@@ -23,4 +23,4 @@ const String androidPackageName = 'com.example.myportofolio_mobile';
 const bool stillStudyingAtUI = true;
 
 /// Alamat email tujuan tombol "Kirim lewat Email" di halaman Contact.
-const String contactRecipientEmail = 'alisa.selvia@gmail.com';
+const String contactRecipientEmail = 'alisaselvias@gmail.com';

@@ -265,11 +265,11 @@ void main() {
     testWidgets('validasi: email kosong dan email salah', (tester) async {
       await _open(tester, const ForgotPasswordScreen());
 
-      await _tapButton(tester, 'Kirim Tautan');
+      await _tapButton(tester, 'Kirim Kode');
       expect(find.text('Email tidak boleh kosong!'), findsOneWidget);
 
       await _type(tester, 'forgotEmailField', 'bukan-email');
-      await _tapButton(tester, 'Kirim Tautan');
+      await _tapButton(tester, 'Kirim Kode');
       expect(find.text('Format email tidak valid!'), findsOneWidget);
     });
 
@@ -288,7 +288,7 @@ void main() {
       );
 
       await _type(tester, 'forgotEmailField', 'alisa@example.com');
-      await _tapButton(tester, 'Kirim Tautan');
+      await _tapButton(tester, 'Kirim Kode');
 
       expect(find.text('Cek emailmu'), findsOneWidget);
 
@@ -305,11 +305,39 @@ void main() {
       await _open(tester, const ForgotPasswordScreen());
 
       await _type(tester, 'forgotEmailField', 'alisa@example.com');
-      await _tapButton(tester, 'Kirim Tautan');
+      await _tapButton(tester, 'Kirim Kode');
       await tester.tap(find.text('Tutup'));
       await tester.pumpAndSettle();
 
       expect(find.byType(ForgotPasswordScreen), findsOneWidget);
+      expect(find.text('Cek emailmu'), findsNothing);
+    });
+
+    testWidgets('"Sudah punya kode?" membuka halaman Atur Ulang', (
+      tester,
+    ) async {
+      await _open(tester, const ForgotPasswordScreen());
+
+      await tester.tap(find.byKey(const Key('haveCodeLink')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ResetPasswordScreen), findsOneWidget);
+      expect(find.byType(ForgotPasswordScreen), findsNothing);
+    });
+
+    testWidgets('429: menampilkan pesan terlalu banyak percobaan', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        const ForgotPasswordScreen(),
+        server: MockClient((_) async => http.Response('{}', 429)),
+      );
+
+      await _type(tester, 'forgotEmailField', 'alisa@example.com');
+      await _tapButton(tester, 'Kirim Kode');
+
+      expect(find.textContaining('Terlalu banyak percobaan'), findsOneWidget);
       expect(find.text('Cek emailmu'), findsNothing);
     });
   });
