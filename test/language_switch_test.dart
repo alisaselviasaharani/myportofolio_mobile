@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/data/portfolio_store.dart';
 import 'package:myportofolio_mobile/main.dart';
 import 'package:myportofolio_mobile/screens/about_page.dart';
 import 'package:myportofolio_mobile/screens/skills_page.dart';
@@ -28,6 +29,10 @@ Widget _page(Widget home, AppSettings settings) {
 }
 
 void main() {
+  // PortfolioStore adalah singleton global; tanpa reset, data dari file tes
+  // lain (urutan diacak) membuat hitungan "0 items" tidak menentu.
+  setUp(() => PortfolioStore.instance.clear());
+
   group('Bahasa di halaman utama', () {
     testWidgets('Indonesia: kartu beranda berbahasa Indonesia', (tester) async {
       _useTallScreen(tester);
