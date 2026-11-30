@@ -66,6 +66,17 @@ Aplikasi mobile Flutter untuk **portofolio pribadi**, pendamping website portofo
 
 Tips saat aplikasi berjalan: `r` hot reload, `R` hot restart, `q` berhenti. Setelah mengubah `pubspec.yaml` atau menambah aset, hentikan aplikasi lalu jalankan `flutter run` lagi.
 
+## Unduh APK
+
+APK release terbaru bisa diunduh di halaman
+[Releases](https://github.com/alisaselviasaharani/myportofolio_mobile/releases/latest).
+
+1. Buka link di atas dari HP Android, lalu unduh `app-release.apk`.
+2. Izinkan instalasi dari sumber tidak dikenal jika diminta.
+3. Buka aplikasinya, lalu login dengan akun yang terdaftar di backend.
+
+APK terhubung ke backend ter-deploy: https://alisa-selvia-myportofolio.pws.cs.ui.ac.id
+
 ## Struktur Proyek
 
 ```
