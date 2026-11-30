@@ -67,7 +67,7 @@ void main() {
     expect(find.text('Competition'), findsOneWidget);
     expect(find.text('Sertifikat Flutter'), findsOneWidget);
     expect(find.text('Tambah'), findsOneWidget);
-    // Jumlah di beranda ikut disamakan dengan data Django.
+    // jumlah di beranda disamakan dengan data Django
     expect(PortfolioStore.instance.achievements.value, hasLength(2));
   });
 

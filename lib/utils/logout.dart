@@ -3,17 +3,13 @@ import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:provider/provider.dart';
 
-/// Logout lalu kembali ke halaman Login.
-///
-/// Token dicabut di server dan dihapus dari penyimpanan lokal (hasil "Ingat
-/// saya"). Setelah itu seluruh stack halaman diganti [LoginScreen], supaya
-/// pengguna tidak bisa menekan "kembali" ke halaman yang butuh login. Dipakai
-/// bersama oleh beranda, drawer, dan Pengaturan.
+// cabut token di server + hapus lokal, lalu ganti semua halaman ke Login
+// stack diganti biar tidak bisa back ke halaman yang butuh login
 Future<void> logoutAndShowLogin(
   BuildContext context, {
   String message = 'Berhasil logout.',
 }) async {
-  // Ambil dulu sebelum await, karena context bisa tidak berlaku lagi setelahnya.
+  // ambil sebelum await, context bisa tidak berlaku lagi
   final auth = context.read<AuthState>();
   final navigator = Navigator.of(context);
   final messenger = ScaffoldMessenger.of(context);

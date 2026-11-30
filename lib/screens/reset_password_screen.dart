@@ -8,12 +8,7 @@ import 'package:myportofolio_mobile/widgets/auth_mascots.dart';
 import 'package:myportofolio_mobile/widgets/auth_scaffold.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman Atur Ulang Kata Sandi: kata sandi baru dan konfirmasinya.
-///
-/// [uid] dan [token] berasal dari tautan di email atur ulang. Jika halaman
-/// dibuka dari deep link, isi keduanya dari parameter tautan tersebut. Jika
-/// salah satunya kosong, pengguna menempelkan "kode dari email" berbentuk
-/// `uid.token` pada kolom kode.
+// uid dan token dari deep link, kalau kosong tempel kode uid.token
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key, this.uid = '', this.token = ''});
 
@@ -39,12 +34,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     super.dispose();
   }
 
-  /// Kolom kode tampil jika [ResetPasswordScreen.uid] atau
-  /// [ResetPasswordScreen.token] belum ada.
+  // kolom kode tampil kalau uid/token belum ada
   bool get _needsCode => widget.uid.isEmpty || widget.token.isEmpty;
 
-  /// Memecah kode `uid.token` pada titik pertama (token Django memakai tanda
-  /// hubung, bukan titik). Mengembalikan `null` jika bentuknya tidak valid.
+  // pecah kode di titik pertama (token Django pakai tanda hubung)
   static ({String uid, String token})? _parseCode(String? value) {
     final text = (value ?? '').trim();
     final dot = text.indexOf('.');

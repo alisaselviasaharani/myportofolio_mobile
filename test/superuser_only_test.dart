@@ -24,8 +24,6 @@ const _experience = Experience(
   type: 'Internship',
 );
 
-/// Menampilkan [child] dengan AuthState yang diatur lewat [token] dan
-/// [superuser]; semua permintaan HTTP dijawab [handler].
 Future<void> _pump(
   WidgetTester tester,
   Widget child, {

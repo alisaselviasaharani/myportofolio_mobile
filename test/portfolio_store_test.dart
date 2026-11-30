@@ -147,7 +147,6 @@ void main() {
       ..addEducation(local)
       ..toggleFavorite(local);
 
-    // Server mengirim data baru: periode sama untuk 'a', 'b' baru.
     store.replaceEducations([
       Education.fromJson(const {
         'id': 'a',
@@ -168,7 +167,6 @@ void main() {
     expect(list.first.description, 'Deskripsi lokal');
     expect(list.first.courses, ['Algoritma']);
     expect(list.last.isCurrent, isFalse);
-    // Favorit menunjuk objek baru dengan id yang sama.
     expect(store.favorites.value.single, same(list.first));
   });
 
@@ -193,8 +191,8 @@ void main() {
     ]);
 
     expect(store.educations.value.single.description, isEmpty);
-    // Django tidak menyimpan status: tanggal lulus (Jun 2027) belum lewat,
-    // jadi tetap berstatus Aktif.
+    // Django tidak simpan status, lulus Jun 2027 belum lewat
+    // jadi tetap Aktif
     expect(store.educations.value.single.isCurrent, isTrue);
   });
 

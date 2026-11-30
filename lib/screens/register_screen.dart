@@ -8,9 +8,6 @@ import 'package:myportofolio_mobile/widgets/auth_scaffold.dart';
 import 'package:myportofolio_mobile/widgets/illustrations.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman Daftar Akun: nama lengkap, email, username, kata sandi, dan
-/// konfirmasinya. Jika berhasil, kembali ke halaman sebelumnya (Login) dengan
-/// pesan sukses.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 

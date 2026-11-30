@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:myportofolio_mobile/models/notification.dart';
 import 'package:myportofolio_mobile/services/app_settings.dart';
 
-/// Mengelola daftar notifikasi selama sesi aplikasi.
 class NotificationState extends ChangeNotifier {
   NotificationState(this._settings);
 
@@ -12,17 +11,14 @@ class NotificationState extends ChangeNotifier {
 
   int _nextId = 1;
 
-  /// Daftar notifikasi terbaru berada di urutan pertama.
+  // terbaru di urutan pertama
   List<AppNotification> get items => List.unmodifiable(_items);
 
-  /// Jumlah notifikasi yang belum dibaca.
   int get unreadCount => _items.where((item) => !item.read).length;
 
-  /// Memeriksa apakah daftar notifikasi kosong.
   bool get isEmpty => _items.isEmpty;
 
-  /// Menambahkan notifikasi baru.
-  /// Mengembalikan false jika notifikasi sedang dimatikan.
+  // false kalau notifikasi dimatikan
   bool add(String title, String body) {
     if (!_settings.notificationsEnabled) {
       return false;
@@ -42,7 +38,6 @@ class NotificationState extends ChangeNotifier {
     return true;
   }
 
-  /// Menandai satu notifikasi sebagai sudah dibaca.
   void markRead(int id) {
     final index = _items.indexWhere((item) => item.id == id);
 
@@ -54,7 +49,6 @@ class NotificationState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Menandai semua notifikasi sebagai sudah dibaca.
   void markAllRead() {
     if (unreadCount == 0) return;
 
@@ -65,7 +59,6 @@ class NotificationState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Menghapus satu notifikasi berdasarkan ID.
   void remove(int id) {
     final previousLength = _items.length;
     _items.removeWhere((item) => item.id == id);
@@ -74,7 +67,6 @@ class NotificationState extends ChangeNotifier {
     }
   }
 
-  /// Menghapus seluruh notifikasi.
   void clear() {
     if (_items.isEmpty) return;
     _items.clear();

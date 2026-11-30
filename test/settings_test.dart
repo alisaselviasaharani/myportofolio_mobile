@@ -41,7 +41,6 @@ void main() {
       expect(settings.language, AppLanguage.en);
       expect(notified, 1);
 
-      // Memilih bahasa yang sama tidak memicu notifikasi.
       settings.setLanguage(AppLanguage.en);
 
       expect(notified, 1);

@@ -7,7 +7,6 @@ import 'package:myportofolio_mobile/widgets/ocean_background.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman pemilihan Bahasa Indonesia dan English.
 class LanguageScreen extends StatelessWidget {
   const LanguageScreen({super.key});
 
@@ -22,7 +21,6 @@ class LanguageScreen extends StatelessWidget {
       extendBodyBehindAppBar: true,
       appBar: oceanAppBar(title: strings.language),
 
-      // Bottom navigation
       bottomNavigationBar: const OceanBottomBar(),
 
       body: OceanBackground(

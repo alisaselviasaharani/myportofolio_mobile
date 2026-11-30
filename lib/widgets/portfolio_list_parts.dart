@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 
-/// Ikon bulat di kanan AppBar (sama seperti halaman Pendidikan).
 class PortfolioHeaderBadge extends StatelessWidget {
   const PortfolioHeaderBadge({super.key});
 
@@ -23,7 +22,6 @@ class PortfolioHeaderBadge extends StatelessWidget {
   }
 }
 
-/// Tombol filter bulat putih yang membuka menu pilihan [T].
 class PortfolioFilterButton<T> extends StatelessWidget {
   const PortfolioFilterButton({
     super.key,
@@ -65,7 +63,6 @@ class PortfolioFilterButton<T> extends StatelessWidget {
   }
 }
 
-/// Tombol "+ Tambah" berbentuk kapsul ungu.
 class PortfolioAddPill extends StatelessWidget {
   const PortfolioAddPill({
     super.key,
@@ -127,7 +124,6 @@ class PortfolioAddPill extends StatelessWidget {
   }
 }
 
-/// Kartu pesan di tengah layar untuk daftar kosong atau hasil tidak ditemukan.
 class PortfolioEmptyState extends StatelessWidget {
   const PortfolioEmptyState({
     super.key,
@@ -178,7 +174,6 @@ class PortfolioEmptyState extends StatelessWidget {
   }
 }
 
-/// Kartu pesan gagal memuat dari server, dengan tombol coba lagi.
 class PortfolioErrorState extends StatelessWidget {
   const PortfolioErrorState({
     super.key,
@@ -234,8 +229,7 @@ class PortfolioErrorState extends StatelessWidget {
   }
 }
 
-/// Bagian atas detail: panel gradasi (pengganti foto kampus) dengan tombol
-/// bulat di kanan atas dan [badge] yang menumpuk di kiri bawah.
+// bagian atas detail: panel gradasi, tombol, dan badge
 class PortfolioDetailHero extends StatelessWidget {
   const PortfolioDetailHero({
     super.key,
@@ -251,7 +245,6 @@ class PortfolioDetailHero extends StatelessWidget {
   final List<Widget> actions;
   final List<Color> colors;
 
-  /// Gambar latar opsional (misalnya gambar achievement dari Django).
   final Widget? backdrop;
 
   static const double _photoHeight = 160;
@@ -309,7 +302,6 @@ class PortfolioDetailHero extends StatelessWidget {
   }
 }
 
-/// Tombol bulat putih kecil (bagikan, dll.) di atas hero.
 class PortfolioRoundAction extends StatelessWidget {
   const PortfolioRoundAction({
     super.key,
@@ -344,7 +336,6 @@ class PortfolioRoundAction extends StatelessWidget {
   }
 }
 
-/// Tabel info (ikon, label, nilai) dalam panel putih transparan.
 class PortfolioInfoTable extends StatelessWidget {
   const PortfolioInfoTable({super.key, required this.rows});
 
@@ -423,7 +414,6 @@ class PortfolioInfoRow extends StatelessWidget {
   }
 }
 
-/// Judul bagian pada halaman detail, misalnya "Deskripsi".
 class PortfolioSectionTitle extends StatelessWidget {
   const PortfolioSectionTitle(this.text, {super.key});
 

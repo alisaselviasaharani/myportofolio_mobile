@@ -1,19 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 
-/// Warna aksen halaman auth (ungu, sesuai mockup).
 class AuthColors {
   const AuthColors._();
 
   static const Color purpleStart = Color(0xFFA188EE);
   static const Color purpleEnd = Color(0xFF7B5BD6);
 
-  /// Ungu tua untuk tautan dan kotak centang (kontras baik di atas latar biru).
+  // ungu tua biar kontras di atas latar biru
   static const Color link = Color(0xFF4B2FB5);
 }
 
-/// Field berbentuk kapsul kaca dengan ikon di kiri. Jika [isPassword], ada
-/// tombol mata untuk menampilkan atau menyembunyikan kata sandi.
 class AuthTextField extends StatefulWidget {
   const AuthTextField({
     super.key,
@@ -116,8 +113,6 @@ class _AuthTextFieldState extends State<AuthTextField> {
   }
 }
 
-/// Tombol utama ungu berbentuk kapsul. Saat [loading] tombol menonaktifkan
-/// diri dan menampilkan indikator putar.
 class AuthButton extends StatelessWidget {
   const AuthButton({
     super.key,
@@ -193,7 +188,6 @@ class AuthButton extends StatelessWidget {
   }
 }
 
-/// Tautan teks tebal (mis. "Lupa Kata Sandi?", "Kembali ke Login").
 class AuthLink extends StatelessWidget {
   const AuthLink({
     super.key,
@@ -231,7 +225,6 @@ class AuthLink extends StatelessWidget {
   }
 }
 
-/// Kalimat tanya diikuti tautan aksi, mis. "Sudah punya akun? Masuk".
 class AuthPrompt extends StatelessWidget {
   const AuthPrompt({
     super.key,
@@ -264,7 +257,6 @@ class AuthPrompt extends StatelessWidget {
   }
 }
 
-/// Garis pemisah dengan teks di tengah, mis. "atau masuk dengan".
 class AuthDivider extends StatelessWidget {
   const AuthDivider({super.key, required this.label});
 
@@ -295,7 +287,6 @@ class AuthDivider extends StatelessWidget {
   }
 }
 
-/// Tombol bulat putih untuk login pihak ketiga.
 class SocialCircleButton extends StatelessWidget {
   const SocialCircleButton({
     super.key,

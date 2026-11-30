@@ -97,7 +97,6 @@ void main() {
       ..toggleFavorite(education);
     await _pumpProfile(tester);
 
-    // Education dan Favorit bernilai 1; Experience dan Certifications 0.
     expect(find.text('1'), findsNWidgets(2));
     expect(find.text('0'), findsNWidgets(2));
     expect(find.text('Favorit'), findsWidgets);

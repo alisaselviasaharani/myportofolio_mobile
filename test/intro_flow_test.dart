@@ -10,7 +10,6 @@ import 'package:myportofolio_mobile/screens/splash_screen.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Membuka aplikasi dari splash dengan penyimpanan palsu [prefs].
 Future<void> _launch(
   WidgetTester tester, {
   Map<String, Object> prefs = const {},
@@ -59,7 +58,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LoginScreen), findsOneWidget);
 
-    // Onboarding tidak tampil lagi pada peluncuran berikutnya.
+    // onboarding tidak muncul lagi di peluncuran berikutnya
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('onboarding_seen'), isTrue);
   });
@@ -113,7 +112,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MyHomePage), findsOneWidget);
-    // "Ingat saya" dicentang, jadi token tersimpan.
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('auth_token'), 'tok-1');
   });

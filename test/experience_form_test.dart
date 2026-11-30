@@ -19,15 +19,14 @@ final _linkField = find.byKey(const Key('linkField'));
 final _saveButton = find.widgetWithText(OceanButton, 'Simpan');
 
 Future<void> _pumpForm(WidgetTester tester) async {
-  // Layar setinggi cukup agar semua field terlihat tanpa menggulir.
+  // layar tinggi biar semua field kelihatan
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  // Server palsu: membalas 201 dengan data yang dikirim + id.
   final client = ApiClient(
     baseUrl: 'http://test',
     client: MockClient((request) async {
-      // Daftar yang terbuka setelah berhasil menyimpan memuat data lewat GET.
+      // daftar yang terbuka habis simpan ambil data lewat GET
       if (request.method == 'GET') {
         return http.Response('[]', 200);
       }
@@ -40,7 +39,6 @@ Future<void> _pumpForm(WidgetTester tester) async {
     MultiProvider(
       providers: [
         Provider.value(value: client),
-        // Sudah login, jadi guard langsung lolos.
         ChangeNotifierProvider(
           create: (_) =>
               AuthState(client, initialToken: 'tok', initialIsSuperuser: true),
@@ -122,7 +120,6 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
 
-    // Form ditutup dan diganti daftar experience.
     expect(find.byType(Dialog), findsNothing);
     expect(find.byType(ExperienceFormPage), findsNothing);
     expect(find.byType(ExperienceListScreen), findsOneWidget);

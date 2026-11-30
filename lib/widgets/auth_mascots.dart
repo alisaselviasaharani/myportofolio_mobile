@@ -2,13 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Maskot untuk halaman Lupa Kata Sandi dan Atur Ulang Kata Sandi.
-///
-/// Ubur-ubur dan kuda laut untuk Login dan Daftar sudah ada di
-/// `mascots.dart` dan `illustrations.dart`. Dua maskot di sini digambar
-/// dengan kode juga, jadi tidak butuh file gambar baru.
-
-/// Amplop dengan bintang kuning (kotak desain 120 x 94).
 class EnvelopeMascot extends StatelessWidget {
   const EnvelopeMascot({super.key, this.width = 112});
 
@@ -39,7 +32,6 @@ class _EnvelopePainter extends CustomPainter {
     );
     canvas.drawRRect(body, Paint()..color = Colors.white);
 
-    // Tutup amplop (segitiga di bagian atas).
     final flap = Path()
       ..moveTo(8, 26)
       ..lineTo(56, 62)
@@ -62,7 +54,6 @@ class _EnvelopePainter extends CustomPainter {
       stroke,
     );
 
-    // Bintang di pojok kanan bawah.
     final star = _starPath(const Offset(98, 68), 19, 8.5);
     canvas.drawPath(star, Paint()..color = const Color(0xFFFFD84D));
     canvas.drawPath(
@@ -80,7 +71,6 @@ class _EnvelopePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Gembok emas (kotak desain 90 x 110).
 class PadlockMascot extends StatelessWidget {
   const PadlockMascot({super.key, this.width = 84});
 
@@ -104,7 +94,6 @@ class _PadlockPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / 90, size.height / 110);
 
-    // Gagang gembok.
     final shackle = Path()
       ..moveTo(25, 54)
       ..lineTo(25, 38)
@@ -123,7 +112,6 @@ class _PadlockPainter extends CustomPainter {
         ..color = const Color(0xFFB8C4D6),
     );
 
-    // Badan gembok.
     const bodyRect = Rect.fromLTWH(8, 50, 74, 54);
     canvas.drawRRect(
       RRect.fromRectAndRadius(bodyRect, const Radius.circular(14)),
@@ -134,7 +122,6 @@ class _PadlockPainter extends CustomPainter {
           colors: [Color(0xFFFFD34E), Color(0xFFF4A91C)],
         ).createShader(bodyRect),
     );
-    // Kilau di sisi kiri atas.
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         const Rect.fromLTWH(15, 57, 7, 22),
@@ -143,7 +130,6 @@ class _PadlockPainter extends CustomPainter {
       Paint()..color = Colors.white.withValues(alpha: 0.45),
     );
 
-    // Lubang kunci.
     final hole = Paint()..color = const Color(0xFF8A4B14);
     canvas.drawCircle(const Offset(45, 73), 7.5, hole);
     canvas.drawPath(
@@ -162,8 +148,6 @@ class _PadlockPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Bintang lima titik dengan pusat [center], jari-jari luar [outer] dan
-/// jari-jari dalam [inner].
 Path _starPath(Offset center, double outer, double inner) {
   final path = Path();
   for (var i = 0; i < 10; i++) {

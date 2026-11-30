@@ -15,9 +15,7 @@ import 'package:myportofolio_mobile/services/notification_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_form_parts.dart';
 import 'package:provider/provider.dart';
 
-/// Membuka [page] lewat `Navigator.push` dari halaman dummy, seperti di
-/// aplikasi sungguhan (tombol kembali muncul dan hasil `pop` bisa dibaca
-/// lewat [onPop]).
+// buka halaman lewat Navigator.push seperti di aplikasi asli
 Future<AuthState> _open(
   WidgetTester tester,
   Widget page, {
@@ -25,7 +23,7 @@ Future<AuthState> _open(
   void Function(Object? result)? onPop,
   NotificationState? notifications,
 }) async {
-  // Layar tinggi agar semua field terlihat tanpa menggulir.
+  // layar tinggi biar semua field kelihatan
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
@@ -97,7 +95,7 @@ void main() {
         const LoginScreen(),
         onPop: (result) => popped = result,
         server: MockClient((request) async {
-          // Setelah token didapat, AuthState memuat peran dari /auth/me/.
+          // habis dapat token, AuthState muat peran dari /auth/me/
           if (request.url.path == '/api/v1/auth/me/') {
             return http.Response(
               jsonEncode({

@@ -6,12 +6,8 @@ import 'package:myportofolio_mobile/utils/snackbar.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:provider/provider.dart';
 
-/// Alur hapus yang dipakai semua halaman detail: dialog konfirmasi, pastikan
-/// login sebagai superuser, lalu panggil [request] (permintaan DELETE ke Django).
-///
-/// Mengembalikan `true` jika data berhasil dihapus. Jika gagal, pesan
-/// kesalahan ditampilkan dan hasilnya `false`; token yang kedaluwarsa (401)
-/// memicu logout lalu meminta login ulang.
+// konfirmasi dulu, cek superuser, baru kirim DELETE
+// kalau 401, logout terus minta login lagi
 Future<bool> confirmAndDelete(
   BuildContext context, {
   required String title,
@@ -41,7 +37,7 @@ Future<bool> confirmAndDelete(
   );
   if (confirmed != true || !context.mounted) return false;
 
-  // Hanya superuser yang boleh menghapus (membuka LoginScreen jika belum login).
+  // cuma superuser yang boleh hapus
   final loggedIn = await ensureSuperuser(context);
   if (!loggedIn || !context.mounted) return false;
 

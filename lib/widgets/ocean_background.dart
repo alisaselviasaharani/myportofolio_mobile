@@ -2,18 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:myportofolio_mobile/widgets/ocean_bubbles.dart';
 
-/// Latar bawah laut di belakang [child].
-///
-/// Memakai gambar `assets/images/ocean_bg.jpg` (dasar laut dengan penyu dan
-/// bintang laut di bagian bawah). Lapisan putih kebiruan menutupi bagian atas
-/// dan tengah agar kartu mudah dibaca, sementara dasar laut di bawah tetap
-/// terlihat. Jika aset gagal dimuat, ditampilkan gradasi biru sebagai cadangan.
+// latar bawah laut, ada kabut putih biar kartu mudah dibaca
 class OceanBackground extends StatelessWidget {
   const OceanBackground({super.key, required this.child});
 
   final Widget child;
 
-  /// Lokasi gambar latar (harus terdaftar di `pubspec.yaml`).
   static const String assetPath = 'assets/images/ocean_bg.jpg';
 
   @override
@@ -30,7 +24,7 @@ class OceanBackground extends StatelessWidget {
                 const _GradientFallback(),
           ),
         ),
-        // Kabut pucat: pekat di atas, memudar menuju dasar laut.
+        // kabut pucat, pekat di atas memudar ke dasar laut
         const Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -48,7 +42,6 @@ class OceanBackground extends StatelessWidget {
             ),
           ),
         ),
-        // Gelembung hiasan di atas kabut, di belakang konten.
         const Positioned.fill(child: OceanBubbles()),
         child,
       ],

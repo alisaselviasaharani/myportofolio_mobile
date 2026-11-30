@@ -29,8 +29,7 @@ Widget _page(Widget home, AppSettings settings) {
 }
 
 void main() {
-  // PortfolioStore adalah singleton global; tanpa reset, data dari file tes
-  // lain (urutan diacak) membuat hitungan "0 items" tidak menentu.
+  // store singleton, harus di-reset biar hitungan antar tes tidak kacau
   setUp(() => PortfolioStore.instance.clear());
 
   group('Bahasa di halaman utama', () {
@@ -100,7 +99,6 @@ void main() {
       SharedPreferences.setMockInitialValues({});
 
       AppSettings().setLanguage(AppLanguage.en);
-      // Beri kesempatan penyimpanan asinkron selesai.
       await Future<void>.delayed(Duration.zero);
 
       expect(await AppSettings.loadSavedLanguage(), AppLanguage.en);

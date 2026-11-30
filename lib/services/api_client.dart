@@ -33,12 +33,7 @@ class ApiClient {
     return Uri.parse('$cleanBaseUrl$cleanPath');
   }
 
-  /// Isi respons sebagai teks UTF-8.
-  ///
-  /// `response.body` memakai charset dari header, dan jatuh ke latin1 jika
-  /// tidak ada. Django REST Framework mengirim `application/json` tanpa
-  /// charset, jadi teks seperti "Sep 2023 – Jun 2027" bisa rusak. JSON selalu
-  /// UTF-8, maka byte-nya didecode langsung.
+  // decode UTF-8 langsung, DRF tidak kirim charset (latin1 bikin rusak)
   String _utf8Body(http.Response response) => utf8.decode(response.bodyBytes);
 
   void _ensureSuccess(http.Response response) {
@@ -135,7 +130,6 @@ class ApiClient {
     return Education.fromJson(decoded);
   }
 
-  /// Memperbarui pendidikan yang sudah punya `id` (PATCH).
   Future<Education> updateEducation(
     Education education, {
     required String token,
@@ -206,7 +200,7 @@ class ApiClient {
     return jsonDecode(_utf8Body(response)) as Map<String, dynamic>;
   }
 
-  /// DELETE dengan token; Django membalas 204 tanpa isi.
+  // Django balas 204 tanpa isi
   Future<void> _delete(String path, {required String token}) async {
     final response = await _client.delete(
       _uri(path),
@@ -216,7 +210,6 @@ class ApiClient {
     _ensureSuccess(response);
   }
 
-  /// Memperbarui experience yang sudah punya `id` (PATCH).
   Future<Experience> updateExperience(
     Experience experience, {
     required String token,
@@ -240,7 +233,6 @@ class ApiClient {
     return _delete('$_educationPath${education.id}/', token: token);
   }
 
-  /// Memperbarui achievement yang sudah punya `id` (PATCH).
   Future<Achievement> updateAchievement(
     Achievement achievement, {
     required String token,
@@ -277,7 +269,7 @@ class ApiClient {
     return decoded['token'] as String;
   }
 
-  /// Menukar ID token Google menjadi token DRF (backend memverifikasi ke Google).
+  // tukar ID token Google jadi token DRF
   Future<String> loginWithGoogle(String idToken) async {
     final response = await _client.post(
       _uri('/api/v1/auth/google/'),
@@ -295,8 +287,7 @@ class ApiClient {
     return decoded['token'] as String;
   }
 
-  /// Mengirim pesan dari form Contact Me; backend meneruskannya ke email
-  /// pemilik portofolio. Tidak butuh login.
+  // tidak butuh login, backend teruskan ke email pemilik
   Future<void> sendContactMessage({
     required String name,
     required String email,
@@ -314,7 +305,6 @@ class ApiClient {
     _ensureSuccess(response);
   }
 
-  /// Data akun milik [token].
   Future<UserProfile> getProfile({required String token}) async {
     final response = await _client.get(
       _uri('/api/v1/auth/me/'),
@@ -328,7 +318,6 @@ class ApiClient {
     );
   }
 
-  /// Mengubah nama lengkap akun.
   Future<UserProfile> updateProfileName(
     String fullName, {
     required String token,

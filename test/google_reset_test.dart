@@ -12,8 +12,6 @@ import 'package:myportofolio_mobile/services/google_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Membuka [page] lewat `Navigator.push` dari halaman dummy (seperti di
-/// aplikasi sungguhan), lalu mengembalikan [AuthState]-nya.
 Future<AuthState> _open(
   WidgetTester tester,
   Widget page, {

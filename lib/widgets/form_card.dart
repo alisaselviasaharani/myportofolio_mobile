@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Panel kaca berisi field-field form (di bawah [FormHeader]).
 class FormCard extends StatelessWidget {
   const FormCard({super.key, required this.children});
 

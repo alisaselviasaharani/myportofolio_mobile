@@ -2,20 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bubbles.dart';
 
-/// Posisi maskot pada kepala halaman auth.
 enum AuthHeaderStyle {
-  /// Judul rata kiri, maskot di sisi kanan (Login, Daftar Akun).
   side,
 
-  /// Maskot, judul, dan subjudul di tengah (Lupa dan Atur Ulang Kata Sandi).
   centered,
 }
 
-/// Kerangka halaman auth: latar bawah laut cerah, gelembung, kepala halaman
-/// ([mascot], [title], [subtitle]), lalu [children] di bawahnya.
-///
-/// Jika [formKey] diberikan, isi halaman dibungkus [Form]. Tombol kembali
-/// tampil otomatis saat halaman bisa di-pop.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
     super.key,
@@ -34,7 +26,6 @@ class AuthScaffold extends StatelessWidget {
   final AuthHeaderStyle headerStyle;
   final GlobalKey<FormState>? formKey;
 
-  /// Latar khusus halaman auth (lebih cerah daripada `ocean_bg.jpg`).
   static const String backgroundAsset = 'assets/images/auth_bg.jpg';
 
   @override
@@ -50,13 +41,13 @@ class AuthScaffold extends StatelessWidget {
     }
 
     return Scaffold(
-      // Latar tidak ikut menyusut saat keyboard muncul; isinya yang menggulir.
+      // latar tidak menyusut saat keyboard muncul
       resizeToAvoidBottomInset: false,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Gambar didorong 14% ke bawah layar agar karang hanya tampak kecil
-          // di dasar, lalu diberi kabut putih tipis agar warnanya lebih pucat.
+          // gambar didorong 14% ke bawah biar karang kecil di dasar,
+          // lalu diberi kabut putih tipis
           Positioned.fill(
             child: LayoutBuilder(
               builder: (context, constraints) => Stack(

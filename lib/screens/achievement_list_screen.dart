@@ -14,13 +14,7 @@ import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_list_parts.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman "Sertifikasi" (achievement) dengan tampilan yang sama seperti
-/// Pendidikan: kolom pencarian, tombol filter kategori, kartu achievement,
-/// dan tombol "Tambah".
-///
-/// Datanya diambil dari backend Django lewat [ApiClient.getAchievements].
-/// Future dibuat di `initState()`; tarik ke bawah atau tekan "Retry"
-/// untuk memuat ulang, dan daftar dimuat ulang setelah kembali dari form.
+// halaman sertifikasi, mirip halaman Pendidikan (cari, filter, tambah)
 class AchievementListScreen extends StatefulWidget {
   const AchievementListScreen({super.key});
 
@@ -33,7 +27,7 @@ class _AchievementListScreenState extends State<AchievementListScreen> {
   late Future<List<Achievement>> _achievementsFuture;
   String _query = '';
 
-  /// `null` berarti semua kategori.
+  // null = semua kategori
   AchievementCategory? _categoryFilter;
 
   @override
@@ -48,7 +42,6 @@ class _AchievementListScreenState extends State<AchievementListScreen> {
     super.dispose();
   }
 
-  /// Mengambil achievement dari Django dan menyamakan jumlah di beranda.
   Future<List<Achievement>> _fetch() async {
     final achievements = await context.read<ApiClient>().getAchievements();
     PortfolioStore.instance.achievements.value = achievements;
@@ -57,20 +50,20 @@ class _AchievementListScreenState extends State<AchievementListScreen> {
 
   Future<void> _reload() async {
     final future = _fetch();
-    // Pakai blok `{}` (bukan `=>`): `=>` mengembalikan Future hasil assignment,
-    // dan setState melempar error jika callback-nya mengembalikan Future.
+    // pakai blok {} bukan =>, soalnya setState error kalau callback
+    // mengembalikan Future
     setState(() {
       _achievementsFuture = future;
     });
     try {
       await future;
     } catch (_) {
-      // Error ditampilkan oleh FutureBuilder.
+      // error ditampilkan FutureBuilder
     }
   }
 
   Future<void> _openForm() async {
-    // Hanya superuser yang boleh menambah (tamu diarahkan ke Login).
+    // cuma superuser yang boleh tambah, tamu ke Login
     if (!await ensureSuperuser(context) || !mounted) return;
     await Navigator.push(
       context,
@@ -83,8 +76,7 @@ class _AchievementListScreenState extends State<AchievementListScreen> {
     }
   }
 
-  /// Membuka detail; setelah kembali, daftar dimuat ulang agar hasil edit
-  /// atau hapus langsung terlihat.
+  // habis kembali dari detail, muat ulang daftar
   Future<void> _openDetail(Achievement achievement) async {
     await Navigator.push(
       context,

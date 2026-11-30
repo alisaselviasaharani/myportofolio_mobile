@@ -22,23 +22,8 @@ import 'package:myportofolio_mobile/widgets/ocean_button.dart';
 import 'package:myportofolio_mobile/widgets/summary_dialog.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman formulir untuk menambah achievement (penghargaan/sertifikasi).
-///
-/// Field mengikuti model Django `Achievements`: nama, periode, deskripsi,
-/// kategori, dan URL gambar. Setelah semua input lolos validasi, data dikirim
-/// ke backend Django (`POST /api/v1/achievements/`) dengan token, sehingga
-/// pengguna harus login lebih dulu, lalu ringkasan ditampilkan lewat
-/// [showSummaryDialog].
-///
-/// Setelah dialog ditutup, form ditutup: kembali ke halaman sebelumnya jika
-/// [popOnSuccess] (dipakai daftar agar memuat ulang), atau diganti dengan
-/// [AchievementListScreen] agar hasilnya langsung terlihat.
-///
-/// Jika [achievement] diberikan, form dalam mode edit: isian terisi data itu
-/// (tanggal dibaca dari teks periode), Simpan mengirim PATCH, dan setelah
-/// dialog ditutup halaman kembali dengan [Achievement] yang diperbarui.
-/// Jika periode lama tidak bisa dibaca (misalnya diketik manual di Django),
-/// tanggal dikosongkan dan periode lama dipertahankan kecuali tanggal dipilih.
+// form tambah/edit achievement, dikirim ke Django (POST / PATCH)
+// kalau periode lama tak bisa dibaca, tanggal dikosongkan
 class AchievementFormPage extends StatefulWidget {
   const AchievementFormPage({
     super.key,
@@ -46,10 +31,9 @@ class AchievementFormPage extends StatefulWidget {
     this.achievement,
   });
 
-  /// Achievement yang diedit; `null` berarti menambah baru.
+  // null = tambah baru
   final Achievement? achievement;
 
-  /// `true` jika form dibuka dari daftar dan cukup kembali ke daftar itu.
   final bool popOnSuccess;
 
   @override
@@ -57,8 +41,7 @@ class AchievementFormPage extends StatefulWidget {
 }
 
 class _AchievementFormPageState extends State<AchievementFormPage> {
-  // Batas panjang. Judul dan URL mengikuti model Django (255 dan 500);
-  // deskripsi dibatasi 500 sebagai aturan aplikasi mobile.
+  // batas panjang: judul 255, URL 500 (model Django), deskripsi 500
   static const int _titleMaxLength = 255;
   static const int _descriptionMaxLength = 500;
   static const int _imageUrlMaxLength = 500;
@@ -110,7 +93,6 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
     super.dispose();
   }
 
-  /// Membuka date picker lalu menyimpan tanggal terpilih.
   Future<void> _pickDate({required bool isStart}) async {
     final picked = await pickDate(
       context,
@@ -138,14 +120,13 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
     });
   }
 
-  /// Dipanggil tombol Simpan: validasi, pastikan login, kirim ke Django, lalu
-  /// tampilkan dialog ringkasan jika berhasil.
+  // validasi, cek login, lalu kirim ke Django
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    // Hanya superuser yang boleh menyimpan (membuka LoginScreen jika belum login).
+    // cuma superuser yang boleh simpan
     final loggedIn = await ensureSuperuser(context);
     if (!loggedIn || !mounted) return;
 
@@ -158,7 +139,7 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
     final newAchievement = Achievement(
       id: original?.id,
       title: _titleController.text.trim(),
-      // Periode lama yang tak bisa dibaca dipertahankan jika tanggal kosong.
+      // periode lama dipertahankan kalau tanggal kosong
       period: _startDate == null
           ? original!.period
           : formatPeriod(_startDate!, _endDate),
@@ -180,13 +161,13 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.statusCode == 401) {
-        // Token tidak valid/kedaluwarsa: logout lalu minta login ulang.
+        // token tidak valid: logout terus minta login lagi
         await auth.logout();
         if (!mounted) return;
         showInfoSnackBar(context, 'Sesi berakhir. Silakan login kembali.');
         await ensureLoggedIn(context);
       } else if (e.statusCode == 403) {
-        // Login valid tetapi bukan superuser: server menolak.
+        // bukan superuser, ditolak server
         showInfoSnackBar(context, superuserOnlyMessage);
       } else {
         showInfoSnackBar(
@@ -248,9 +229,7 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
     );
   }
 
-  /// Menutup form setelah dialog sukses. Mode edit kembali ke halaman detail
-  /// dengan data baru; mode tambah kembali ke daftar yang membukanya, atau
-  /// membuka daftar sertifikasi agar data baru langsung terlihat.
+  // tutup form: edit balik ke detail, tambah balik ke daftar
   void _finish(Achievement saved) {
     if (!mounted) return;
     if (_isEditing) {
@@ -273,9 +252,8 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
       appBar: oceanAppBar(
         title: _isEditing ? 'Edit Certification' : 'Add Certification',
       ),
-      // Drawer yang sama dengan halaman utama.
       drawer: const LeftDrawer(selected: DrawerDestination.certification),
-      // Disembunyikan saat papan ketik terbuka agar tidak menutupi isian.
+      // disembunyikan pas keyboard terbuka
       bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
           ? null
           : const OceanBottomBar(),
@@ -284,7 +262,6 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
           key: _formKey,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           child: SingleChildScrollView(
-            // Papan ketik ditutup saat form digulir.
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: Center(
               child: ConstrainedBox(
@@ -303,7 +280,6 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
                     ),
                     FormCard(
                       children: [
-                        // === Nama Penghargaan ===
                         LabeledField(
                           label: 'Nama Penghargaan',
                           isRequired: true,
@@ -326,7 +302,6 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
                             ),
                           ),
                         ),
-                        // === Deskripsi ===
                         LabeledField(
                           label: 'Deskripsi Penghargaan',
                           isRequired: true,
@@ -349,7 +324,6 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
                             ),
                           ),
                         ),
-                        // === Kategori ===
                         LabeledField(
                           label: 'Kategori Penghargaan',
                           isRequired: true,
@@ -358,7 +332,7 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
                             decoration: oceanInputDecoration(
                               prefixIcon: const Icon(Icons.category_outlined),
                             ),
-                            // Nilai awal konstan agar reset() kembali ke default.
+                            // nilai awal konstan biar reset() balik ke default
                             initialValue: _defaultCategory,
                             items: AchievementCategory.values
                                 .map(
@@ -375,7 +349,6 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
                             },
                           ),
                         ),
-                        // === Tanggal Mulai ===
                         DateFormField(
                           key: const Key('startDateField'),
                           controller: _startDateController,
@@ -389,7 +362,6 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
                                   fieldName: 'Tanggal mulai',
                                 ),
                         ),
-                        // === Tanggal Selesai (opsional) ===
                         DateFormField(
                           key: const Key('endDateField'),
                           controller: _endDateController,
@@ -400,7 +372,6 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
                           validator: (_) =>
                               FormValidators.dateOrder(_startDate, _endDate),
                         ),
-                        // Pratinjau periode yang akan disimpan.
                         if (_startDate != null)
                           Padding(
                             padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
@@ -422,7 +393,6 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
                               ),
                             ),
                           ),
-                        // === URL Gambar (opsional) ===
                         LabeledField(
                           label: 'URL Gambar Penghargaan (opsional)',
                           child: TextFormField(
@@ -444,7 +414,6 @@ class _AchievementFormPageState extends State<AchievementFormPage> {
                         ),
                       ],
                     ),
-                    // === Tombol Simpan ===
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 18, 16, 120),
                       child: _isSubmitting

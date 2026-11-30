@@ -15,12 +15,6 @@ import 'package:myportofolio_mobile/widgets/ocean_background.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman "Detail Pendidikan" sesuai mockup: foto kampus dengan tombol
-/// edit dan bagikan, lencana logo, tabel info (Jenjang, Program Studi,
-/// Periode, Status), Deskripsi, dan chip Mata Kuliah Relevan.
-///
-/// Tombol edit membuka [EducationFormPage] berisi data ini; hasilnya
-/// langsung tampil di halaman. Tombol bagikan menyalin ringkasan ke clipboard.
 class EducationDetailScreen extends StatefulWidget {
   const EducationDetailScreen({super.key, required this.education});
 
@@ -179,8 +173,6 @@ class _EducationDetailScreenState extends State<EducationDetailScreen> {
   }
 }
 
-/// Foto kampus berujung membulat, tombol edit/bagikan di kanan atas, dan
-/// lencana logo yang menumpuk di kiri bawah foto.
 class _Hero extends StatelessWidget {
   const _Hero({
     required this.institution,
@@ -205,7 +197,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final photo = institutionPhotoAsset(institution);
-    // Edit dan hapus hanya untuk superuser (tamu masih melihatnya dan diminta login).
+    // edit dan hapus cuma buat superuser, tamu diminta login
     final showWrite = context.watch<AuthState>().showWriteActions;
     final placeholder = DecoratedBox(
       decoration: const BoxDecoration(

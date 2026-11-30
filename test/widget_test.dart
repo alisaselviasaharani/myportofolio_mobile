@@ -19,7 +19,6 @@ import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:provider/provider.dart';
 
-/// Kartu aksi di beranda beserta halaman tujuannya.
 const List<(String, Type)> _cards = [
   ('Tambah Pendidikan', EducationFormPage),
   ('Pendidikanku', EducationListScreen),
@@ -29,41 +28,35 @@ const List<(String, Type)> _cards = [
   ('Hubungi Saya', ContactPage),
 ];
 
-/// Halaman Add ... hanya untuk superuser: tamu diarahkan ke Login.
+// halaman Add cuma buat superuser, tamu diarahkan ke Login
 const Set<Type> _superuserPages = {
   EducationFormPage,
   ExperienceFormPage,
   AchievementFormPage,
 };
 
-/// Kartu yang langsung membuka halaman (kartu Add ... dites terpisah).
 final List<(String, Type)> _openCards = _cards
     .where((card) => !_superuserPages.contains(card.$2))
     .toList();
 
-/// Kartu Add ... beserta halaman form tujuannya.
 final List<(String, Type)> _addCards = _cards
     .where((card) => _superuserPages.contains(card.$2))
     .toList();
 
-/// Layar tinggi agar semua kartu dan tile drawer terlihat tanpa menggulir.
 void _useTallScreen(WidgetTester tester) {
   tester.view.physicalSize = const Size(800, 1400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 }
 
-/// Membuka drawer lewat tombol hamburger pada AppBar.
 Future<void> _openDrawer(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Open navigation menu'));
   await tester.pumpAndSettle();
 }
 
-/// Teks di dalam drawer (judul yang sama juga ada di kartu beranda).
 Finder _inDrawer(String text) =>
     find.descendant(of: find.byType(Drawer), matching: find.text(text));
 
-/// Membungkus [child] dengan provider yang dibutuhkan MyHomePage dan drawer.
 Widget _withProviders(Widget child) {
   final apiClient = ApiClient();
   return MultiProvider(
@@ -85,7 +78,6 @@ void main() {
     _useTallScreen(tester);
     await tester.pumpWidget(MyApp(apiClient: ApiClient()));
 
-    // Judul AppBar dan label bagian "My Portfolio".
     expect(find.text('My Portfolio'), findsNWidgets(2));
 
     for (final (name, _) in _cards) {
@@ -121,7 +113,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(page), findsOneWidget);
 
-      // Setara tombol kembali bawaan perangkat (Navigator.pop).
+      // sama kayak tombol back bawaan HP
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
       await tester.pumpAndSettle();
       expect(find.byType(page), findsNothing);
@@ -141,7 +133,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(page), findsOneWidget);
 
-      // Drawer yang sama tersedia di halaman form.
       await _openDrawer(tester);
       await tester.tap(_inDrawer('Beranda'));
       await tester.pumpAndSettle();
@@ -338,7 +329,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Tambah data'), findsOneWidget);
 
-      // Tamu yang memilih Add ... diminta login lebih dulu.
       await tester.tap(find.text('Tambah Pendidikan'));
       await tester.pumpAndSettle();
       expect(find.byType(LoginScreen), findsOneWidget);

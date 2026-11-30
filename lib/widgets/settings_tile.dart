@@ -1,9 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 
-/// Satu baris menu Pengaturan berbentuk pil: ikon, judul, subjudul opsional,
-/// dan panah di kanan. Dengan [destructive] teks/ikon merah dan tanpa panah
-/// (dipakai untuk "Keluar").
 class SettingsTile extends StatelessWidget {
   const SettingsTile({
     super.key,

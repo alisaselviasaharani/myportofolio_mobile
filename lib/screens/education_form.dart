@@ -23,18 +23,8 @@ import 'package:myportofolio_mobile/widgets/ocean_button.dart';
 import 'package:myportofolio_mobile/widgets/summary_dialog.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman "Tambah Pendidikan" (dan "Edit Pendidikan" jika [education]
-/// diberikan), mengikuti mockup: Institusi, Jenjang, Program Studi, Tanggal
-/// Mulai/Selesai, centang status mahasiswa, Deskripsi, dan Mata Kuliah Relevan.
-///
-/// Simpan mengirim data ke backend Django (POST untuk data baru, PATCH saat
-/// mengedit) dengan token, sehingga pengguna harus login lebih dulu. Setelah
-/// berhasil, [PortfolioStore] diperbarui; saat mengedit, halaman ditutup
-/// dengan mengembalikan [Education] yang baru (`Navigator.pop`).
-///
-/// Django hanya menyimpan institusi, jenjang/jurusan, periode, logo, dan
-/// website. Deskripsi, mata kuliah, tanggal, dan status tetap tampil selama
-/// aplikasi terbuka, tetapi tidak tersimpan di server.
+// Django cuma simpan institusi, jenjang, periode, logo, website
+// deskripsi, matkul, tanggal, status hanya di memori
 class EducationFormPage extends StatefulWidget {
   const EducationFormPage({
     super.key,
@@ -42,12 +32,9 @@ class EducationFormPage extends StatefulWidget {
     this.popOnSuccess = false,
   });
 
-  /// `true` jika form dibuka dari daftar pendidikan: setelah berhasil, form
-  /// ditutup dan kembali ke daftar tersebut. Jika `false` (dibuka dari menu),
-  /// form diganti dengan [EducationListScreen].
+  // true kalau dibuka dari daftar, false kalau dari menu
   final bool popOnSuccess;
 
-  /// Data yang diedit; `null` berarti menambah data baru.
   final Education? education;
 
   @override
@@ -55,8 +42,7 @@ class EducationFormPage extends StatefulWidget {
 }
 
 class _EducationFormPageState extends State<EducationFormPage> {
-  // Batas panjang mengikuti model Django. Program studi dibatasi 90 agar
-  // gabungan "jenjang - program studi" tetap di bawah 100 karakter.
+  // batas panjang ikut model Django, prodi 90 biar gabungan < 100
   static const int _institutionMaxLength = 100;
   static const int _majorMaxLength = 90;
   static const int _descriptionMaxLength = 500;
@@ -113,7 +99,6 @@ class _EducationFormPageState extends State<EducationFormPage> {
     super.dispose();
   }
 
-  /// Membuka date picker lalu menyimpan tanggal terpilih.
   Future<void> _pickDate({required bool isStart}) async {
     final picked = await pickDate(
       context,
@@ -141,8 +126,6 @@ class _EducationFormPageState extends State<EducationFormPage> {
     });
   }
 
-  /// Dipanggil tombol Simpan: validasi, pastikan login, kirim ke Django, lalu
-  /// tampilkan dialog ringkasan jika berhasil.
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -168,7 +151,7 @@ class _EducationFormPageState extends State<EducationFormPage> {
       website: original?.website ?? '',
     );
 
-    // Hanya superuser yang boleh menyimpan (membuka LoginScreen jika belum login).
+    // cuma superuser yang boleh simpan
     final loggedIn = await ensureSuperuser(context);
     if (!loggedIn || !mounted) return;
 
@@ -184,7 +167,7 @@ class _EducationFormPageState extends State<EducationFormPage> {
           ? await apiClient.createEducation(education, token: token)
           : await apiClient.updateEducation(education, token: token);
       if (!mounted) return;
-      // Ambil id (dan logo/website) dari server; sisanya tetap isian form.
+      // ambil id, logo, website dari server
       education = education.copyWith(
         id: saved.id,
         logo: saved.logo,
@@ -198,13 +181,13 @@ class _EducationFormPageState extends State<EducationFormPage> {
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.statusCode == 401) {
-        // Token tidak valid/kedaluwarsa: logout lalu minta login ulang.
+        // token tidak valid, logout lalu login ulang
         await auth.logout();
         if (!mounted) return;
         showInfoSnackBar(context, 'Sesi berakhir. Silakan login kembali.');
         await ensureLoggedIn(context);
       } else if (e.statusCode == 403) {
-        // Login valid tetapi bukan superuser: server menolak.
+        // bukan superuser, ditolak server
         showInfoSnackBar(context, superuserOnlyMessage);
       } else {
         showInfoSnackBar(
@@ -272,12 +255,11 @@ class _EducationFormPageState extends State<EducationFormPage> {
           return;
         }
         if (original != null) {
-          // Mode edit: kembali ke detail dengan data terbaru.
           Navigator.pop(context, education);
         } else if (widget.popOnSuccess) {
           Navigator.pop(context, true);
         } else {
-          // Tambah baru dari menu: tampilkan daftar agar hasilnya terlihat.
+          // dari menu: tampilkan daftar
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
@@ -297,9 +279,8 @@ class _EducationFormPageState extends State<EducationFormPage> {
       appBar: oceanAppBar(
         title: _isEditing ? 'Edit Pendidikan' : 'Tambah Pendidikan',
       ),
-      // Drawer yang sama dengan halaman lain.
       drawer: const LeftDrawer(selected: DrawerDestination.education),
-      // Disembunyikan saat papan ketik terbuka agar tidak menutupi isian.
+      // disembunyikan saat keyboard terbuka
       bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
           ? null
           : const OceanBottomBar(),
@@ -308,7 +289,6 @@ class _EducationFormPageState extends State<EducationFormPage> {
           key: _formKey,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           child: SingleChildScrollView(
-            // Papan ketik ditutup saat form digulir.
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: Center(
               child: ConstrainedBox(
@@ -327,7 +307,6 @@ class _EducationFormPageState extends State<EducationFormPage> {
                     ),
                     FormCard(
                       children: [
-                        // === Institusi ===
                         LabeledField(
                           label: 'Institusi',
                           isRequired: true,
@@ -350,7 +329,6 @@ class _EducationFormPageState extends State<EducationFormPage> {
                             ),
                           ),
                         ),
-                        // === Jenjang ===
                         LabeledField(
                           label: 'Jenjang',
                           isRequired: true,
@@ -366,7 +344,7 @@ class _EducationFormPageState extends State<EducationFormPage> {
                               'Pilih jenjang pendidikan',
                               style: TextStyle(color: Colors.black38),
                             ),
-                            // Nilai awal tetap agar reset() kembali ke kosong.
+                            // nilai awal tetap biar reset() kembali kosong
                             initialValue: widget.education?.level,
                             items: DegreeLevel.values
                                 .map(
@@ -382,7 +360,6 @@ class _EducationFormPageState extends State<EducationFormPage> {
                                 value == null ? 'Jenjang harus dipilih!' : null,
                           ),
                         ),
-                        // === Program Studi ===
                         LabeledField(
                           label: 'Program Studi',
                           isRequired: true,
@@ -403,7 +380,6 @@ class _EducationFormPageState extends State<EducationFormPage> {
                             ),
                           ),
                         ),
-                        // === Tanggal Mulai ===
                         DateFormField(
                           key: const Key('startDateField'),
                           controller: _startDateController,
@@ -415,7 +391,7 @@ class _EducationFormPageState extends State<EducationFormPage> {
                             fieldName: 'Tanggal mulai',
                           ),
                         ),
-                        // === Tanggal Selesai (opsional, tidak sebelum mulai) ===
+                        // tanggal selesai opsional, tidak boleh sebelum mulai
                         DateFormField(
                           key: const Key('endDateField'),
                           controller: _endDateController,
@@ -426,7 +402,6 @@ class _EducationFormPageState extends State<EducationFormPage> {
                           validator: (_) =>
                               FormValidators.dateOrder(_startDate, _endDate),
                         ),
-                        // Pratinjau periode yang akan disimpan.
                         if (_startDate != null)
                           Padding(
                             padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
@@ -448,7 +423,6 @@ class _EducationFormPageState extends State<EducationFormPage> {
                               ),
                             ),
                           ),
-                        // === Status mahasiswa ===
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           child: InkWell(
@@ -487,7 +461,6 @@ class _EducationFormPageState extends State<EducationFormPage> {
                             ),
                           ),
                         ),
-                        // === Deskripsi (opsional) ===
                         LabeledField(
                           label: 'Deskripsi',
                           isOptional: true,
@@ -506,7 +479,6 @@ class _EducationFormPageState extends State<EducationFormPage> {
                             ),
                           ),
                         ),
-                        // === Mata Kuliah Relevan (opsional) ===
                         LabeledField(
                           label: 'Mata Kuliah Relevan',
                           isOptional: true,
@@ -526,7 +498,6 @@ class _EducationFormPageState extends State<EducationFormPage> {
                         ),
                       ],
                     ),
-                    // === Tombol Simpan ===
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 18, 16, 120),
                       child: _isSubmitting

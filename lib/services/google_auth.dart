@@ -3,12 +3,9 @@ import 'package:flutter/services.dart' show MethodChannel;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:myportofolio_mobile/config.dart';
 
-/// Fungsi yang mengembalikan ID token Google, atau `null` jika pengguna
-/// membatalkan. Dibuat sebagai tipe agar bisa diganti palsu di test.
+// null kalau user batal; bentuk typedef biar bisa dipalsukan di test
 typedef GoogleIdTokenProvider = Future<String?> Function();
 
-/// Login Google tidak bisa dijalankan (belum dikonfigurasi atau platform
-/// tidak didukung). [message] aman ditampilkan langsung ke pengguna.
 class GoogleAuthUnavailable implements Exception {
   const GoogleAuthUnavailable(this.message);
 
@@ -18,7 +15,6 @@ class GoogleAuthUnavailable implements Exception {
   String toString() => message;
 }
 
-/// Membuka pemilih akun Google di Android/iOS dan mengambil ID token-nya.
 class GoogleAuthService {
   const GoogleAuthService._();
 
@@ -26,7 +22,6 @@ class GoogleAuthService {
 
   static const MethodChannel _signing = MethodChannel('myportofolio/signing');
 
-  /// SHA-1 sertifikat penandatangan APK yang sedang berjalan, atau `null`.
   static Future<String?> appSha1() async {
     try {
       return await _signing.invokeMethod<String>('sha1');
@@ -35,8 +30,7 @@ class GoogleAuthService {
     }
   }
 
-  /// Menambahkan package name dan SHA-1 aplikasi ini ke [reason], supaya bisa
-  /// langsung didaftarkan di OAuth client Android (Google Cloud Console).
+  // tambah package name + SHA-1 ke pesan buat daftar di OAuth client
   static Future<String> _withAppIdentity(String reason) async {
     final sha1 = await appSha1();
     final text =
@@ -88,8 +82,8 @@ class GoogleAuthService {
       final code = e.code.name;
       final detail = e.description == null ? code : '$code: ${e.description}';
       debugPrint('[GoogleSignIn] gagal ($detail) ${e.details ?? ''}');
-      // Di Android, konfigurasi yang salah (SHA-1/package tidak cocok) sering
-      // dilaporkan sebagai "canceled", jadi pesan tidak boleh disembunyikan.
+      // di Android, SHA-1/package salah sering muncul sebagai "canceled"
+      // jadi pesannya jangan disembunyikan
       final reason = e.code == GoogleSignInExceptionCode.canceled
           ? 'Masuk dengan Google dibatalkan atau ditolak ($detail). Jika kamu '
                 'tidak menutupnya sendiri, hampir pasti OAuth client Android '
@@ -99,7 +93,6 @@ class GoogleAuthService {
     } on GoogleAuthUnavailable {
       rethrow;
     } catch (e) {
-      // Error platform lain (mis. PlatformException dari Credential Manager).
       debugPrint('[GoogleSignIn] gagal tak terduga: $e');
       throw GoogleAuthUnavailable(
         await _withAppIdentity('Masuk dengan Google gagal ($e).'),

@@ -14,11 +14,9 @@ enum AchievementCategory {
   final String label;
 }
 
-/// Membaca `id` dari API sebagai teks (Django bisa mengirim UUID atau angka).
 String? _idFromJson(Object? value) => value?.toString();
 
-/// Membaca kategori dari teks API (tanpa membedakan huruf besar/kecil).
-/// Nilai kosong atau tidak dikenal menjadi [AchievementCategory.other].
+// kategori tak dikenal jadi other
 AchievementCategory _categoryFromJson(Object? value) {
   final text = value?.toString() ?? 'Other';
   return AchievementCategory.values.firstWhere(
@@ -27,12 +25,9 @@ AchievementCategory _categoryFromJson(Object? value) {
   );
 }
 
-/// Kategori dikirim ke API sebagai label, misalnya `Academic`.
 String _categoryToJson(AchievementCategory category) => category.label;
 
-/// Data satu sertifikasi/penghargaan; cocok dengan `AchievementsSerializer`
-/// di Django. `fromJson`/`toJson` dibuat oleh `json_serializable`
-/// (`achievement.g.dart`, dihasilkan `build_runner` dan tidak di-commit).
+// cocok dengan serializer Django, .g.dart dibuat build_runner
 @JsonSerializable(fieldRename: FieldRename.snake)
 class Achievement {
   const Achievement({
@@ -47,7 +42,7 @@ class Achievement {
   factory Achievement.fromJson(Map<String, dynamic> json) =>
       _$AchievementFromJson(json);
 
-  /// Dibuat server, jadi tidak ikut dikirim saat POST/PATCH.
+  // dibuat server, jadi tidak ikut dikirim
   @JsonKey(fromJson: _idFromJson, includeToJson: false)
   final String? id;
 

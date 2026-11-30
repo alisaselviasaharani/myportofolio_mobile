@@ -3,7 +3,6 @@ import 'package:myportofolio_mobile/models/achievement.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/widgets/education_parts.dart';
 
-/// Ikon yang mewakili tiap kategori achievement.
 IconData achievementCategoryIcon(AchievementCategory category) {
   return switch (category) {
     AchievementCategory.academic => Icons.school,
@@ -14,8 +13,7 @@ IconData achievementCategoryIcon(AchievementCategory category) {
   };
 }
 
-/// Lencana bulat achievement: gambar dari Django (`achievements_image_url`)
-/// jika ada dan bisa dimuat, selain itu ikon kategori di atas gradasi ungu.
+// pakai gambar dari Django, kalau gagal ikon kategori
 class AchievementBadge extends StatelessWidget {
   const AchievementBadge({
     super.key,
@@ -72,8 +70,6 @@ class AchievementBadge extends StatelessWidget {
   }
 }
 
-/// Kartu satu achievement (lencana, judul, periode, kategori), gayanya sama
-/// dengan [EducationCard].
 class AchievementCard extends StatelessWidget {
   const AchievementCard({
     super.key,

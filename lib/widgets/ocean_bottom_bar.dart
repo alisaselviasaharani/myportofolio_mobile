@@ -10,14 +10,8 @@ import 'package:myportofolio_mobile/screens/profile_screen.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 
-/// Bottom navigation bar mengambang bergaya laut: Beranda, Portofolio,
-/// tombol tambah di tengah, Favorit, dan Profil (dengan label di bawah ikon).
-///
-/// Beranda membersihkan stack lalu membuka [MyHomePage]; Portofolio,
-/// Favorit, dan Profil membuka [EducationListScreen], [FavoriteScreen], dan
-/// [ProfileScreen]; tombol tengah membuka lembar pilihan form.
-/// Pasang pada `Scaffold` dengan `extendBody: true` agar latar laut terlihat
-/// di sekitar bar.
+// bottom bar mengambang: Beranda, Portofolio, tambah, Favorit, Profil
+// pasang di Scaffold dengan extendBody: true
 class OceanBottomBar extends StatelessWidget {
   const OceanBottomBar({
     super.key,
@@ -27,16 +21,12 @@ class OceanBottomBar extends StatelessWidget {
     this.profileSelected = false,
   });
 
-  /// `true` jika bar dipasang di halaman utama (Beranda aktif).
   final bool homeSelected;
 
-  /// `true` jika bar dipasang di halaman portofolio (Portofolio aktif, ungu).
   final bool portfolioSelected;
 
-  /// `true` jika bar dipasang di halaman Favorit.
   final bool favoriteSelected;
 
-  /// `true` jika bar dipasang di halaman Profil.
   final bool profileSelected;
 
   void _goHome(BuildContext context) {
@@ -50,8 +40,7 @@ class OceanBottomBar extends StatelessWidget {
     );
   }
 
-  /// Membuka [page] dari menu bar. Stack dikembalikan ke beranda terlebih
-  /// dulu agar tombol kembali tetap masuk akal dan stack tidak menumpuk.
+  // buka halaman dari menu, stack dibalikin ke beranda dulu
   void _openPage(BuildContext context, Widget page) {
     Navigator.pushAndRemoveUntil(
       context,
@@ -68,8 +57,7 @@ class OceanBottomBar extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) {
-        // Menutup lembar, memastikan login sebagai superuser (hanya superuser
-        // yang boleh menambah data), lalu membuka halaman dengan Navigator.push().
+        // tutup lembar, cek login superuser, lalu buka halaman
         Future<void> open(Widget page) async {
           Navigator.pop(sheetContext);
           if (!await ensureSuperuser(context) || !context.mounted) return;

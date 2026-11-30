@@ -16,13 +16,7 @@ import 'package:myportofolio_mobile/widgets/auth_scaffold.dart';
 import 'package:myportofolio_mobile/widgets/mascots.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman login: menukar username + password Django menjadi token DRF.
-///
-/// Mengembalikan `true` lewat `Navigator.pop(context, true)` jika berhasil,
-/// sehingga bisa dipakai oleh `ensureLoggedIn`. Jika [entry] `true` (pintu
-/// masuk aplikasi), berhasil login atau memilih tamu membuka beranda dan
-/// mengganti seluruh stack. Dari sini pengguna juga bisa membuka
-/// [RegisterScreen] dan [ForgotPasswordScreen], atau masuk dengan Google.
+// tukar username + password jadi token DRF
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
@@ -30,12 +24,9 @@ class LoginScreen extends StatefulWidget {
     this.googleIdTokenProvider,
   });
 
-  /// `true` jika halaman ini pintu masuk aplikasi (bukan dibuka dari halaman
-  /// lain yang menunggu hasil login).
   final bool entry;
 
-  /// Pengambil ID token Google. Bawaannya [GoogleAuthService.getIdToken];
-  /// bisa diganti palsu pada test.
+  // bisa diganti palsu di test
   final GoogleIdTokenProvider? googleIdTokenProvider;
 
   @override
@@ -65,7 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      // Backend hanya memeriksa field `username` (tidak menerima email).
+      // backend cuma baca field username, bukan email
       await auth.login(
         _identifier.text.trim(),
         _password.text,
@@ -95,11 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  /// Login berhasil: dari pintu masuk membuka beranda, selain itu kembali
-  /// ke halaman pemanggil dengan hasil `true`.
   void _finish() {
-    // Notifikasi (di layar Notifikasi) bahwa login berhasil, baik lewat
-    // username/kata sandi maupun Google.
     final strings = AppStrings.of(context, listen: false);
     pushNotification(
       context,
@@ -121,8 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  /// Masuk dengan Google: ambil ID token lalu tukar ke token DRF. Dibatalkan
-  /// pengguna (token `null`) bukan error.
+  // token null = dibatalkan user, bukan error
   Future<void> _loginWithGoogle() async {
     if (_isSubmitting) return;
 
@@ -162,9 +148,8 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  /// Pesan untuk kegagalan saat menukar ID token Google di server. Pesan asli
-  /// dari server ditampilkan (mis. "Login Google belum dikonfigurasi di
-  /// server") supaya penyebabnya bisa dibedakan dari "token tidak valid".
+  // pesan asli server ditampilkan biar bisa dibedakan
+  // dari "token tidak valid"
   String _googleServerMessage(Object error) {
     final fallback = authErrorMessage(
       error,

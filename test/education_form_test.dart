@@ -14,8 +14,7 @@ import 'package:myportofolio_mobile/utils/period_format.dart';
 import 'package:myportofolio_mobile/widgets/ocean_button.dart';
 import 'package:provider/provider.dart';
 
-/// Respons JSON berenkode UTF-8. Tanpa header charset, `http.Response`
-/// memakai Latin-1 sehingga tanda "–" pada periode membuat server palsu error.
+// JSON UTF-8, tanpa charset dibaca Latin-1 dan tanda "–" bikin error
 http.Response _jsonResponse(Object body, [int status = 200]) => http.Response(
   jsonEncode(body),
   status,
@@ -30,15 +29,14 @@ final _coursesField = find.byKey(const Key('coursesField'));
 final _currentCheckbox = find.byKey(const Key('currentCheckbox'));
 final _saveButton = find.widgetWithText(OceanButton, 'Simpan');
 
-/// Permintaan HTTP yang diterima server palsu pada test saat ini.
 final List<http.BaseRequest> requests = [];
 
 Future<void> _pumpForm(WidgetTester tester, {Education? education}) async {
-  // Layar setinggi cukup agar semua field terlihat tanpa menggulir.
+  // layar tinggi biar semua field kelihatan
   tester.view.physicalSize = const Size(800, 2600);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  // Server palsu: membalas data yang dikirim + id; semua permintaan dicatat.
+  // server palsu: balas data + id, semua request dicatat
   final client = ApiClient(
     baseUrl: 'http://test',
     client: MockClient((request) async {
@@ -55,7 +53,7 @@ Future<void> _pumpForm(WidgetTester tester, {Education? education}) async {
     MultiProvider(
       providers: [
         Provider.value(value: client),
-        // Sudah login, jadi guard langsung lolos.
+        // sudah login, guard langsung lolos
         ChangeNotifierProvider(
           create: (_) =>
               AuthState(client, initialToken: 'tok', initialIsSuperuser: true),
@@ -176,7 +174,6 @@ void main() {
       );
     }
 
-    // Data dikirim ke Django (POST) lalu tersimpan di PortfolioStore.
     expect(requests, hasLength(1));
     expect(requests.single.method, 'POST');
     expect(requests.single.url.toString(), 'http://test/api/v1/education/');
@@ -189,7 +186,7 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
 
-    // Setelah OK, form diganti daftar pendidikan (bukan tetap di form).
+    // habis OK, form diganti daftar pendidikan
     expect(find.byType(Dialog), findsNothing);
     expect(find.byType(EducationListScreen), findsOneWidget);
     expect(find.byType(EducationFormPage), findsNothing);

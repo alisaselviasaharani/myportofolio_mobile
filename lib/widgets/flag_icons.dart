@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Bendera bulat Indonesia (merah-putih).
 class IndonesiaFlag extends StatelessWidget {
   const IndonesiaFlag({super.key, this.size = 46});
 
@@ -29,7 +28,6 @@ class IndonesiaFlag extends StatelessWidget {
   }
 }
 
-/// Bendera bulat Inggris (Union Jack), disusun dari bidang dan batang berputar.
 class UkFlag extends StatelessWidget {
   const UkFlag({super.key, this.size = 46});
 

@@ -20,20 +20,6 @@ import 'package:myportofolio_mobile/widgets/ocean_button.dart';
 import 'package:myportofolio_mobile/widgets/summary_dialog.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman formulir untuk menambah experience.
-///
-/// Posisi, perusahaan, dan deskripsi wajib diisi; periode dan tautan
-/// opsional (tautan harus URL `http`/`https` jika diisi). Data dikirim ke
-/// backend Django (`POST /api/v1/experience/`) dengan token, sehingga
-/// pengguna harus login lebih dulu.
-///
-/// Setelah berhasil disimpan dan dialog ditutup, form ditutup: kembali ke
-/// halaman sebelumnya jika [popOnSuccess] (dipakai daftar agar memuat ulang),
-/// atau diganti dengan [ExperienceListScreen] agar hasilnya langsung terlihat.
-///
-/// Jika [experience] diberikan, form dalam mode edit: isian terisi data itu,
-/// Simpan mengirim PATCH, dan setelah dialog ditutup halaman kembali dengan
-/// [Experience] yang diperbarui (`Navigator.pop`).
 class ExperienceFormPage extends StatefulWidget {
   const ExperienceFormPage({
     super.key,
@@ -41,10 +27,8 @@ class ExperienceFormPage extends StatefulWidget {
     this.experience,
   });
 
-  /// Experience yang diedit; `null` berarti menambah baru.
   final Experience? experience;
 
-  /// `true` jika form dibuka dari daftar dan cukup kembali ke daftar itu.
   final bool popOnSuccess;
 
   @override
@@ -78,7 +62,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
 
   bool get _isEditing => widget.experience != null;
 
-  /// Pilihan tipe; tipe dari server yang tidak ada di daftar tetap ditampilkan.
+  // tipe dari server yang tidak ada di daftar tetap ditampilkan
   List<String> get _typeOptions =>
       _types.contains(_type) ? _types : [..._types, _type];
 
@@ -106,13 +90,13 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     super.dispose();
   }
 
-  /// Dipanggil tombol Simpan: validasi, pastikan login, lalu POST ke API.
+  // validasi, pastikan login, lalu POST ke API
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    // Hanya superuser yang boleh menyimpan (membuka LoginScreen jika belum login).
+    // cuma superuser yang boleh simpan
     final loggedIn = await ensureSuperuser(context);
     if (!loggedIn || !mounted) return;
 
@@ -159,7 +143,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
         original == null ? 'Experience ditambahkan' : 'Experience diperbarui',
         '${created.position} di ${created.company}',
       );
-      // 201 Created / 200 OK: tampilkan dialog konfirmasi.
       showSummaryDialog(
         context,
         title: _isEditing ? 'Experience Updated!' : 'Experience Saved!',
@@ -225,9 +208,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     }
   }
 
-  /// Menutup form setelah dialog sukses. Mode edit kembali ke halaman detail
-  /// dengan data baru; mode tambah kembali ke daftar yang membukanya, atau
-  /// membuka daftar experience agar data baru langsung terlihat.
   void _finish(Experience saved) {
     if (!mounted) return;
     if (_isEditing) {
@@ -250,7 +230,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
       appBar: oceanAppBar(
         title: _isEditing ? 'Edit Experience' : 'Add Experience',
       ),
-      // Drawer yang sama dengan halaman utama
       drawer: const LeftDrawer(selected: DrawerDestination.experience),
       // Disembunyikan saat papan ketik terbuka agar tidak menutupi isian.
       bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
@@ -261,7 +240,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
           key: _formKey,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           child: SingleChildScrollView(
-            // Papan ketik ditutup saat form digulir.
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: Center(
               child: ConstrainedBox(
@@ -278,7 +256,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                     ),
                     FormCard(
                       children: [
-                        // === Position ===
                         LabeledField(
                           label: 'Posisi / Jabatan',
                           isRequired: true,
@@ -299,7 +276,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                             ),
                           ),
                         ),
-                        // === Company ===
                         LabeledField(
                           label: 'Perusahaan / Organisasi',
                           isRequired: true,
@@ -320,7 +296,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                             ),
                           ),
                         ),
-                        // === Description ===
                         LabeledField(
                           label: 'Deskripsi Experience',
                           isRequired: true,
@@ -343,7 +318,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                             ),
                           ),
                         ),
-                        // === Type ===
                         LabeledField(
                           label: 'Tipe Experience',
                           isRequired: true,
@@ -368,7 +342,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                             },
                           ),
                         ),
-                        // === Period (opsional) ===
                         LabeledField(
                           label: 'Periode (opsional)',
                           child: TextFormField(
@@ -391,7 +364,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                             },
                           ),
                         ),
-                        // === Link (opsional) ===
                         LabeledField(
                           label: 'Tautan Experience (opsional)',
                           child: TextFormField(
@@ -413,7 +385,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                         ),
                       ],
                     ),
-                    // === Tombol Simpan ===
+                    // tombol simpan
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 18, 16, 120),
                       child: _isSubmitting

@@ -8,8 +8,6 @@ import 'package:myportofolio_mobile/widgets/ocean_background.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/page_parts.dart';
 
-/// Halaman "My Skills": maskot, lalu tiga kartu kemampuan
-/// (Technical Skills, Soft Skills, Tools & Others).
 class SkillsPage extends StatelessWidget {
   const SkillsPage({super.key});
 
@@ -107,7 +105,6 @@ class SkillsPage extends StatelessWidget {
   }
 }
 
-/// Data satu skill: nama, ikon (atau [badge] teks untuk logo bahasa), warna.
 class _Skill {
   const _Skill(this.name, this.icon, this.color, {this.badge});
 
@@ -117,7 +114,6 @@ class _Skill {
   final String? badge;
 }
 
-/// Satu kartu bagian: pil judul berwarna + grid 4 kolom skill.
 class _SkillSection extends StatelessWidget {
   const _SkillSection({
     required this.icon,

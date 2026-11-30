@@ -209,7 +209,6 @@ void main() {
         }),
       );
 
-      // Tamu masih melihat tombol (menekannya mengarah ke Login).
       expect(auth.showWriteActions, isTrue);
 
       await auth.login('budi', 'rahasia');

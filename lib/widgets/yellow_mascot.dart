@@ -2,12 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Varian maskot kuning: membawa popcorn (halaman Skills) atau memakai
-/// kacamata selam (halaman Contact).
 enum YellowMascotKind { popcorn, snorkel }
 
-/// Maskot kuning lucu yang digambar dengan kode (kotak desain 140 x 130),
-/// sehingga tajam di ukuran berapa pun.
 class YellowMascot extends StatelessWidget {
   const YellowMascot({
     super.key,
@@ -50,11 +46,10 @@ class _YellowMascotPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
 
-    // Ekor kecil.
     fill.color = _yellowDark;
     canvas.drawOval(const Rect.fromLTWH(108, 78, 26, 18), fill);
 
-    // Badan.
+    // badan
     final body = RRect.fromRectAndRadius(
       const Rect.fromLTWH(32, 36, 78, 82),
       const Radius.circular(38),
@@ -64,16 +59,14 @@ class _YellowMascotPainter extends CustomPainter {
     stroke.color = _outline;
     canvas.drawRRect(body, stroke);
 
-    // Perut.
     fill.color = const Color(0xFFFFEB99);
     canvas.drawOval(const Rect.fromLTWH(48, 82, 46, 32), fill);
 
-    // Kaki.
     fill.color = _yellowDark;
     canvas.drawOval(const Rect.fromLTWH(42, 110, 24, 14), fill);
     canvas.drawOval(const Rect.fromLTWH(76, 110, 24, 14), fill);
 
-    // Telinga / jambul.
+    // telinga / jambul
     final ear = Path()
       ..moveTo(40, 52)
       ..quadraticBezierTo(30, 30, 46, 24)
@@ -91,7 +84,6 @@ class _YellowMascotPainter extends CustomPainter {
     canvas.drawPath(ear2, fill);
     canvas.drawPath(ear2, stroke);
 
-    // Pipi merona.
     fill.color = const Color(0xFFFF9E9E).withValues(alpha: 0.75);
     canvas.drawOval(const Rect.fromLTWH(38, 70, 14, 9), fill);
     canvas.drawOval(const Rect.fromLTWH(90, 70, 14, 9), fill);
@@ -105,7 +97,6 @@ class _YellowMascotPainter extends CustomPainter {
     if (kind == YellowMascotKind.popcorn) {
       _paintPopcorn(canvas, fill, stroke);
     } else {
-      // Tangan melambai.
       fill.color = _yellowDark;
       canvas.save();
       canvas.translate(30, 88);
@@ -136,7 +127,6 @@ class _YellowMascotPainter extends CustomPainter {
       canvas.drawCircle(const Offset(54, 60), 2.6, fill);
       canvas.drawCircle(const Offset(85, 60), 2.6, fill);
     }
-    // Mulut kecil tersenyum.
     stroke
       ..color = _ink
       ..strokeWidth = 2;
@@ -148,7 +138,6 @@ class _YellowMascotPainter extends CustomPainter {
   }
 
   void _paintSnorkel(Canvas canvas, Paint fill, Paint stroke) {
-    // Tali kacamata.
     stroke
       ..color = const Color(0xFF1B7FC4)
       ..strokeWidth = 6;
@@ -157,7 +146,7 @@ class _YellowMascotPainter extends CustomPainter {
       ..color = _outline
       ..strokeWidth = 2.2;
 
-    // Lensa kacamata.
+    // lensa kacamata
     for (final cx in const [56.0, 87.0]) {
       fill.color = const Color(0xFFFFFFFF);
       canvas.drawCircle(Offset(cx, 63), 13, fill);
@@ -174,7 +163,7 @@ class _YellowMascotPainter extends CustomPainter {
       ..color = _outline
       ..strokeWidth = 2.2;
 
-    // Pipa snorkel.
+    // pipa snorkel
     stroke
       ..color = const Color(0xFFEF6F6C)
       ..strokeWidth = 5;
@@ -186,7 +175,6 @@ class _YellowMascotPainter extends CustomPainter {
       ..color = _outline
       ..strokeWidth = 2.2;
 
-    // Mulut terbuka senang.
     fill.color = const Color(0xFF8C3B2A);
     final mouth = Path()
       ..moveTo(63, 80)
@@ -196,12 +184,11 @@ class _YellowMascotPainter extends CustomPainter {
   }
 
   void _paintPopcorn(Canvas canvas, Paint fill, Paint stroke) {
-    // Tangan memegang gelas popcorn.
     fill.color = _yellowDark;
     canvas.drawOval(const Rect.fromLTWH(44, 92, 16, 14), fill);
     canvas.drawOval(const Rect.fromLTWH(82, 92, 16, 14), fill);
 
-    // Popcorn di atas gelas.
+    // popcorn di atas gelas
     fill.color = const Color(0xFFFFF7E0);
     stroke
       ..color = const Color(0xFFE8D3A0)
@@ -218,7 +205,6 @@ class _YellowMascotPainter extends CustomPainter {
       canvas.drawCircle(p, 7, stroke);
     }
 
-    // Gelas bergaris pink-putih.
     final cup = Path()
       ..moveTo(50, 96)
       ..lineTo(92, 96)
@@ -239,7 +225,6 @@ class _YellowMascotPainter extends CustomPainter {
       ..strokeWidth = 1.8;
     canvas.drawPath(cup, stroke);
 
-    // Kilau kecil.
     stroke
       ..color = Colors.white
       ..strokeWidth = 2;

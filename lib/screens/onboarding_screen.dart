@@ -7,12 +7,8 @@ import 'package:myportofolio_mobile/widgets/illustrations.dart';
 import 'package:myportofolio_mobile/widgets/mascots.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bubbles.dart';
 
-/// Tiga halaman perkenalan (geser atau tekan panah). Setelah halaman terakhir
-/// atau "Lewati", onboarding ditandai selesai lalu membuka [LoginScreen].
-///
-/// Ilustrasi tiap halaman dimuat dari `assets/images/onboarding_1.png`,
-/// `onboarding_2.png`, dan `onboarding_3.png`. Jika file belum ada, dipakai
-/// ilustrasi pengganti yang digambar dengan kode.
+// 3 halaman perkenalan, selesai atau "Lewati" lanjut ke login
+// gambar dari assets, kalau belum ada pakai gambar dari kode
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -85,7 +81,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Latar bawah laut cerah dengan karang di dasar.
           Image.asset(
             'assets/images/auth_bg.jpg',
             fit: BoxFit.cover,
@@ -107,7 +102,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             onPageChanged: (value) => setState(() => _index = value),
             itemBuilder: (context, i) => _OnboardingPage(data: _pages[i]),
           ),
-          // Lewati (disembunyikan di halaman terakhir).
           SafeArea(
             child: Align(
               alignment: Alignment.topRight,
@@ -120,7 +114,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
             ),
           ),
-          // Titik halaman dan tombol panah.
           SafeArea(
             child: Align(
               alignment: Alignment.bottomCenter,
@@ -182,7 +175,6 @@ class _PageData {
   final String title;
   final String body;
 
-  /// Ilustrasi pengganti jika [asset] belum ada.
   final Widget art;
 }
 
@@ -259,7 +251,6 @@ class _OnboardingPage extends StatelessWidget {
   }
 }
 
-/// Memotong tepi atas panel teks menjadi gelombang air.
 class _TopWaveClipper extends CustomClipper<Path> {
   const _TopWaveClipper();
 
@@ -279,7 +270,6 @@ class _TopWaveClipper extends CustomClipper<Path> {
   bool shouldReclip(covariant _TopWaveClipper oldClipper) => false;
 }
 
-/// Tombol panah bulat ungu dengan cincin putih.
 class _NextButton extends StatelessWidget {
   const _NextButton({super.key, required this.onTap});
 
@@ -317,11 +307,8 @@ class _NextButton extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Ilustrasi pengganti (dipakai jika file onboarding_N.png belum ada).
-// ---------------------------------------------------------------------------
+// ilustrasi pengganti kalau onboarding_N.png belum ada
 
-/// Halaman 1: tumpukan buku di atas lingkaran kaca.
 class _BooksArt extends StatelessWidget {
   const _BooksArt();
 
@@ -350,7 +337,6 @@ class _BooksArt extends StatelessWidget {
   }
 }
 
-/// Halaman 2: laptop dengan simbol </> dan ikan badut.
 class _LaptopArt extends StatelessWidget {
   const _LaptopArt();
 
@@ -400,7 +386,6 @@ class _LaptopArt extends StatelessWidget {
   }
 }
 
-/// Halaman 3: piala emas.
 class _TrophyArt extends StatelessWidget {
   const _TrophyArt();
 

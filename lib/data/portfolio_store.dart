@@ -2,32 +2,25 @@ import 'package:flutter/foundation.dart';
 import 'package:myportofolio_mobile/models/achievement.dart';
 import 'package:myportofolio_mobile/models/education.dart';
 
-/// Penyimpanan data portofolio di memori (hilang saat aplikasi ditutup).
-///
-/// Memakai [ValueNotifier] sehingga halaman yang mendengarkannya (misalnya
-/// bagian "My Portfolio" di beranda) otomatis diperbarui saat data berubah.
-/// Nantinya diganti dengan pemanggilan REST API Django.
+// data portofolio disimpan di memori, hilang kalau app ditutup
+// nanti diganti pakai REST API Django
 class PortfolioStore {
   PortfolioStore._();
 
-  /// Satu instance bersama untuk seluruh aplikasi.
   static final PortfolioStore instance = PortfolioStore._();
 
   final ValueNotifier<List<Education>> educations = ValueNotifier(const []);
   final ValueNotifier<List<Achievement>> achievements = ValueNotifier(const []);
 
-  /// Pendidikan yang ditandai favorit (bintang di halaman detail).
   final ValueNotifier<List<Education>> favorites = ValueNotifier(const []);
 
-  /// Jumlah experience yang sudah disimpan (model Experience belum dibuat).
+  // model Experience belum ada, simpan jumlahnya dulu
   final ValueNotifier<int> experienceCount = ValueNotifier(0);
 
   void addEducation(Education education) {
     educations.value = [...educations.value, education];
   }
 
-  /// Mengganti [old] dengan [updated] pada posisi yang sama.
-  /// Tidak melakukan apa-apa jika [old] tidak ada di daftar.
   void updateEducation(Education old, Education updated) {
     // Status favorit ikut berpindah ke versi yang baru.
     final favIndex = favorites.value.indexOf(old);
@@ -45,8 +38,6 @@ class PortfolioStore {
     educations.value = list;
   }
 
-  /// Menghapus [education] dari daftar dan favorit (dicocokkan lewat `id`
-  /// jika ada, selain itu lewat objeknya).
   void removeEducation(Education education) {
     bool same(Education e) =>
         identical(e, education) ||
@@ -55,12 +46,8 @@ class PortfolioStore {
     favorites.value = favorites.value.where((e) => !same(e)).toList();
   }
 
-  /// Mengganti seluruh daftar dengan data dari Django.
-  ///
-  /// Django hanya menyimpan institusi, jenjang/jurusan, periode, logo, dan
-  /// website. Field yang hanya ada di aplikasi (deskripsi, mata kuliah,
-  /// tanggal, status) dipertahankan dari data lokal dengan `id` yang sama
-  /// selama periodenya tidak berubah. Favorit ikut dipetakan lewat `id`.
+  // ganti semua data dari Django, field lokal (deskripsi dll) dipertahankan
+  // selama id sama dan periodenya tidak berubah
   void replaceEducations(List<Education> fetched) {
     final local = {
       for (final e in educations.value)
@@ -100,7 +87,6 @@ class PortfolioStore {
 
   bool isFavorite(Education education) => favorites.value.contains(education);
 
-  /// Menambah [education] ke favorit, atau menghapusnya jika sudah ada.
   void toggleFavorite(Education education) {
     favorites.value = isFavorite(education)
         ? favorites.value.where((e) => e != education).toList()
@@ -115,14 +101,12 @@ class PortfolioStore {
     experienceCount.value = experienceCount.value + 1;
   }
 
-  /// Mengurangi jumlah experience (tidak pernah di bawah nol).
   void removeExperience() {
     if (experienceCount.value > 0) {
       experienceCount.value = experienceCount.value - 1;
     }
   }
 
-  /// Menghapus [achievement] (dicocokkan lewat `id` jika ada).
   void removeAchievement(Achievement achievement) {
     achievements.value = achievements.value
         .where(
@@ -133,7 +117,6 @@ class PortfolioStore {
         .toList();
   }
 
-  /// Mengosongkan semua data (dipakai pada test).
   void clear() {
     educations.value = const [];
     favorites.value = const [];

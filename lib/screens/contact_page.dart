@@ -14,16 +14,13 @@ import 'package:myportofolio_mobile/widgets/ocean_button.dart';
 import 'package:myportofolio_mobile/widgets/page_parts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Membuka [uri] (mailto:) di aplikasi email. `true` jika berhasil dibuka.
-/// Dibuat sebagai tipe agar bisa diganti palsu di test.
+// buka mailto: di app email, bisa diganti palsu di test
 typedef EmailLauncher = Future<bool> Function(Uri uri);
 
 Future<bool> _launchEmailApp(Uri uri) =>
     launchUrl(uri, mode: LaunchMode.externalApplication);
 
-/// Menyusun tautan `mailto:` ke [contactRecipientEmail] dengan subjek dan isi
-/// pesan sudah terisi. Spasi dan baris baru di-encode %20/%0A (bukan `+`)
-/// supaya tampil benar di Gmail.
+// spasi di-encode %20/%0A bukan +, biar tampil benar di Gmail
 Uri buildContactMailto({
   required String name,
   required String email,
@@ -40,15 +37,10 @@ Uri buildContactMailto({
   );
 }
 
-/// Halaman "Contact Me": daftar kontak (Email, LinkedIn, GitHub)
-/// dan formulir "Send Me a Message" (nama, email, pesan maks. 500 karakter).
-///
-/// Tombol kirim membuka aplikasi email di HP dengan pesan sudah terisi
-/// (tanpa server): pesan baru terkirim setelah pengguna menekan Kirim di sana.
+// halaman kontak + form kirim pesan lewat app email (tanpa server)
 class ContactPage extends StatefulWidget {
   const ContactPage({super.key, this.emailLauncher});
 
-  /// Pembuka aplikasi email. Bawaannya `url_launcher`; bisa diganti pada test.
   final EmailLauncher? emailLauncher;
 
   @override
@@ -74,8 +66,8 @@ class _ContactPageState extends State<ContactPage> {
 
   bool _isSending = false;
 
-  /// Validasi, lalu buka aplikasi email dengan pesan terisi. Jika tidak ada
-  /// aplikasi email, pesan disalin ke clipboard agar bisa ditempel manual.
+  // validasi, lalu buka app email; kalau tidak ada, pesan disalin
+  // ke clipboard
   Future<void> _submit() async {
     if (_isSending || !_formKey.currentState!.validate()) {
       return;
@@ -97,8 +89,7 @@ class _ContactPageState extends State<ContactPage> {
     if (!mounted) return;
 
     if (!opened) {
-      // Tidak di-await: di test (dan platform tanpa clipboard) panggilan ini
-      // bisa tidak pernah selesai, dan SnackBar tidak akan muncul.
+      // tidak di-await, di test panggilannya bisa tidak pernah selesai
       unawaited(
         Clipboard.setData(ClipboardData(text: message)).catchError((_) {}),
       );
@@ -128,7 +119,7 @@ class _ContactPageState extends State<ContactPage> {
         actions: const [OceanAvatarAction()],
       ),
       drawer: const LeftDrawer(selected: DrawerDestination.contact),
-      // Disembunyikan saat papan ketik terbuka agar tidak menutupi isian.
+      // disembunyikan saat keyboard terbuka
       bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
           ? null
           : const OceanBottomBar(),
@@ -255,7 +246,6 @@ class _ContactPageState extends State<ContactPage> {
   }
 }
 
-/// Data satu baris kontak.
 class _ContactItem {
   const _ContactItem({
     required this.name,
