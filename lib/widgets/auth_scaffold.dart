@@ -2,11 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bubbles.dart';
 
-enum AuthHeaderStyle {
-  side,
-
-  centered,
-}
+enum AuthHeaderStyle { side, centered }
 
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({

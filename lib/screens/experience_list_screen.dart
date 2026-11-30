@@ -56,8 +56,7 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
     });
     try {
       await future;
-    } catch (_) {
-    }
+    } catch (_) {}
   }
 
   Future<void> _openForm() async {
