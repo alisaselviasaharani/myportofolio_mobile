@@ -14,7 +14,6 @@ Widget _app(ApiClient api, {String? token}) {
   return MultiProvider(
     providers: [
       Provider.value(value: api),
-      // AccountScreen mengambil teks lewat AppStrings.of(context).
       ChangeNotifierProvider(create: (_) => AppSettings()),
       ChangeNotifierProvider(
         create: (_) => AuthState(api, initialToken: token),
@@ -30,11 +29,7 @@ http.Response _json(Object body, [int status = 200]) => http.Response(
   headers: const {'content-type': 'application/json; charset=utf-8'},
 );
 
-/// Melepas pohon widget sebelum tes selesai.
-///
-/// Tanpa ini, pohon widget (Overlay/route) tes sebelumnya masih hidup saat tes
-/// berikutnya memanggil `runApp`, lalu ukuran layar dikembalikan oleh teardown
-/// dan memicu error "Tried to build dirty widget in the wrong build scope".
+// lepas pohon widget, kalau tidak tes berikutnya kena error build scope
 Future<void> _unmount(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpAndSettle();

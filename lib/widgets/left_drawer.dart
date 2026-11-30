@@ -20,7 +20,6 @@ import 'package:myportofolio_mobile/widgets/illustrations.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
 import 'package:provider/provider.dart';
 
-/// Tujuan pada drawer; dipakai untuk menandai item yang sedang aktif.
 enum DrawerDestination {
   home,
   education,
@@ -35,16 +34,11 @@ enum DrawerDestination {
   settings,
 }
 
-/// Drawer navigasi yang dipakai bersama oleh semua halaman.
-///
-/// Setiap halaman mengisi [selected] dengan tujuannya sendiri agar item
-/// tersebut tampil tersorot.
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key, this.selected});
 
   final DrawerDestination? selected;
 
-  /// Mengganti halaman saat ini dengan [page] (`Navigator.pushReplacement`).
   void _go(BuildContext context, Widget page) {
     Navigator.pushReplacement(
       context,
@@ -52,15 +46,13 @@ class LeftDrawer extends StatelessWidget {
     );
   }
 
-  /// Halaman Add ... hanya untuk superuser: jika belum login buka LoginScreen
-  /// dulu, dan akun login biasa ditolak dengan SnackBar.
+  // Add ... cuma superuser, belum login ke LoginScreen dulu
   Future<void> _goProtected(BuildContext context, Widget page) async {
     final allowed = await ensureSuperuser(context);
     if (!allowed || !context.mounted) return;
     _go(context, page);
   }
 
-  /// Membuka LoginScreen; jika berhasil, drawer ditutup.
   Future<void> _login(BuildContext context) async {
     final loggedIn = await ensureLoggedIn(context);
     if (!loggedIn || !context.mounted) return;
@@ -71,8 +63,7 @@ class LeftDrawer extends StatelessWidget {
     Navigator.pop(context);
   }
 
-  /// Logout: cabut token di server (apa pun hasilnya sesi lokal dibersihkan),
-  /// lalu kembali ke halaman Login.
+  // logout: cabut token di server, sesi lokal tetap dibersihkan
   Future<void> _logout(BuildContext context) => logoutAndShowLogin(
     context,
     message: AppStrings.of(context, listen: false).loggedOut,
@@ -80,10 +71,9 @@ class LeftDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Dibaca reaktif: tile Login/Logout berganti saat state login berubah.
+    // dibaca reaktif biar tile Login/Logout berganti
     final auth = context.watch<AuthState>();
     final isLoggedIn = auth.isLoggedIn;
-    // Tile Add ... hanya untuk superuser (tamu masih melihatnya dan diminta login).
     final showWrite = auth.showWriteActions;
     final strings = AppStrings.of(context);
     return Drawer(
@@ -191,7 +181,6 @@ class LeftDrawer extends StatelessWidget {
                 const SizedBox(height: 120),
               ],
             ),
-            // Kepiting di dasar laut.
             const Positioned(
               left: 70,
               bottom: 22,
@@ -204,7 +193,6 @@ class LeftDrawer extends StatelessWidget {
   }
 }
 
-/// Kepala drawer: gradasi biru bergelombang, foto, nama, dan kuda laut.
 class _DrawerHeader extends StatelessWidget {
   const _DrawerHeader();
 
@@ -224,7 +212,6 @@ class _DrawerHeader extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            // Gelembung hiasan.
             for (final b in const [
               (right: 40.0, top: 28.0, size: 18.0),
               (right: 16.0, top: 74.0, size: 10.0),

@@ -8,12 +8,9 @@ import 'package:myportofolio_mobile/widgets/ocean_background.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman Notifikasi: saklar aktif/nonaktif, daftar notifikasi, tandai
-/// dibaca, geser untuk menghapus, dan hapus semua.
 class NotificationScreen extends StatelessWidget {
   const NotificationScreen({super.key});
 
-  /// Waktu relatif singkat, mis. "Baru saja", "5 mnt lalu".
   static String _ago(DateTime time, AppStrings strings) {
     final diff = DateTime.now().difference(time);
     if (diff.inMinutes < 1) return strings.get('justNow');
@@ -64,8 +61,7 @@ class NotificationScreen extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.fromLTRB(20, top + 16, 20, 120),
           children: [
-            // Material (bukan Container berwarna) agar latar dan efek ink
-            // ListTile tidak tertutup dekorasi.
+            // pakai Material biar efek ink ListTile tidak tertutup
             Material(
               color: Colors.white.withValues(alpha: 0.7),
               shape: RoundedRectangleBorder(

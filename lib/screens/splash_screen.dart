@@ -6,23 +6,16 @@ import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/services/intro_store.dart';
 import 'package:provider/provider.dart';
 
-/// Layar pembuka: ilustrasi "Alisa's Portfolio" dan bar loading yang terisi.
-///
-/// Selama bar terisi, aplikasi memuat sesi tersimpan ("Ingat saya") dan status
-/// onboarding. Setelah itu pindah ke:
-/// - [OnboardingScreen] jika baru pertama kali dibuka,
-/// - [MyHomePage] jika sesi login tersimpan,
-/// - [LoginScreen] selain itu.
+// splash: bar loading jalan sambil muat sesi dan status onboarding
+// setelah itu ke onboarding, home, atau login
 class SplashScreen extends StatefulWidget {
   const SplashScreen({
     super.key,
     this.duration = const Duration(milliseconds: 2600),
   });
 
-  /// Lama bar loading terisi penuh.
   final Duration duration;
 
-  /// Gambar latar (harus terdaftar di `pubspec.yaml`).
   static const String backgroundAsset = 'assets/images/splash_bg.png';
 
   @override
@@ -45,7 +38,7 @@ class _SplashScreenState extends State<SplashScreen>
     final seenFuture = IntroStore.hasSeenOnboarding();
     final restoreFuture = auth.restore();
 
-    // Bar loading berjalan sambil data dimuat; pindah setelah keduanya selesai.
+    // loading jalan sambil data dimuat, pindah kalau dua-duanya selesai
     await _controller.forward();
     final seen = await seenFuture;
     await restoreFuture;
@@ -97,7 +90,6 @@ class _SplashScreenState extends State<SplashScreen>
               ),
             ),
           ),
-          // Bar loading.
           Align(
             alignment: const Alignment(0, 0.86),
             child: FractionallySizedBox(
@@ -111,7 +103,6 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-/// Bar loading kapsul: bingkai putih tipis dengan isi gradasi tosca.
 class _LoadingBar extends StatelessWidget {
   const _LoadingBar({required this.animation});
 

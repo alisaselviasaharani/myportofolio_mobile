@@ -4,12 +4,8 @@ import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 
-/// Tombol aksi berbentuk kartu pastel untuk satu [ItemHomepage].
-///
-/// Warna latar dibaca dari `item.color`, warna ikon dari `item.iconColor`,
-/// dan teks memakai biru tua. Menekan kartu menampilkan SnackBar
-/// "Kamu telah menekan tombol [Nama Tombol]!", lalu membuka halaman tujuan
-/// (`item.pageBuilder`) dengan `Navigator.push()` jika item punya tujuan.
+// kartu tombol pastel, ditekan muncul SnackBar lalu buka halaman
+// tujuan item kalau ada
 class ItemCard extends StatelessWidget {
   final ItemHomepage item;
 
@@ -32,22 +28,19 @@ class ItemCard extends StatelessWidget {
       ),
       child: Material(
         clipBehavior: Clip.antiAlias,
-        // Warna latar diambil dari model, jadi tiap tombol punya warna sendiri.
         color: item.color,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
           side: BorderSide(color: Colors.white.withValues(alpha: 0.7)),
         ),
         child: InkWell(
-          // Aksi ketika kartu ditekan oleh pengguna.
           onTap: () async {
-            // Kartu dengan aksi khusus (Login/Logout) menangani dirinya sendiri.
+            // kartu Login/Logout ngurus dirinya sendiri
             final customTap = item.onTap;
             if (customTap != null) {
               await customTap(context);
               return;
             }
-            // Menampilkan SnackBar dengan pesan interaktif.
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
@@ -57,10 +50,9 @@ class ItemCard extends StatelessWidget {
                   ),
                 ),
               );
-            // Navigate ke halaman tujuan milik item (jika ada).
             final pageBuilder = item.pageBuilder;
             if (pageBuilder != null) {
-              // Route guard: halaman terproteksi butuh login lebih dulu.
+              // halaman terproteksi harus login dulu
               if (item.requiresSuperuser) {
                 final allowed = await ensureSuperuser(context);
                 if (!allowed || !context.mounted) return;

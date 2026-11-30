@@ -9,7 +9,6 @@ import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 
 import 'package:provider/provider.dart';
 
-/// Titik masuk aplikasi.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -21,7 +20,6 @@ Future<void> main() async {
   );
 }
 
-/// Widget root aplikasi MyPortfolio.
 class MyApp extends StatelessWidget {
   const MyApp({
     required this.apiClient,
@@ -32,14 +30,11 @@ class MyApp extends StatelessWidget {
 
   final ApiClient apiClient;
 
-  /// `true` (dipakai `main`): mulai dari splash, onboarding, lalu login.
-  /// `false`: langsung ke beranda (dipakai test).
+  // true: splash, onboarding, lalu login. false: langsung ke beranda
   final bool showIntro;
 
-  /// Bahasa awal aplikasi (hasil bacaan penyimpanan lokal).
   final AppLanguage initialLanguage;
 
-  /// Mengubah AppThemeMode menjadi ThemeMode Flutter.
   ThemeMode _getThemeMode(AppThemeMode mode) {
     switch (mode) {
       case AppThemeMode.system:
@@ -57,38 +52,30 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        // API Client.
         Provider.value(value: apiClient),
 
-        // Authentication State.
         ChangeNotifierProvider(create: (_) => AuthState(apiClient)),
 
-        // Application Settings.
         ChangeNotifierProvider(create: (_) => AppSettings(initialLanguage)),
 
-        // Notification State.
         ChangeNotifierProvider(
           create: (context) => NotificationState(context.read<AppSettings>()),
         ),
       ],
 
-      // MaterialApp membaca perubahan AppSettings.
       child: Consumer<AppSettings>(
         builder: (context, settings, child) {
           return MaterialApp(
             title: 'MyPortfolio',
 
-            // Tema terang.
             theme: buildOceanTheme(),
 
-            // Tema gelap sementara menggunakan dark theme bawaan.
-            // Bisa diganti dengan desain Ocean Dark Theme nantinya.
+            // dark theme masih bawaan, nanti bisa diganti
             darkTheme: ThemeData.dark(),
 
-            // Mengikuti pilihan pengguna.
             themeMode: _getThemeMode(settings.themeMode),
 
-            // Membatasi lebar tampilan pada web/desktop.
+            // batasi lebar di web/desktop
             builder: (context, child) {
               return ColoredBox(
                 color: const Color(0xFFCDEEF9),
@@ -101,7 +88,6 @@ class MyApp extends StatelessWidget {
               );
             },
 
-            // Halaman awal aplikasi.
             home: showIntro ? const SplashScreen() : MyHomePage(),
           );
         },

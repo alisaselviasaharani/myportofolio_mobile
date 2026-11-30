@@ -10,7 +10,6 @@ import 'package:myportofolio_mobile/widgets/auth_mascots.dart';
 import 'package:myportofolio_mobile/widgets/auth_scaffold.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman Lupa Kata Sandi: meminta kode atur ulang lewat email.
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -30,7 +29,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  /// Mengirim permintaan reset password melalui API.
   Future<void> _submit() async {
     if (_isSubmitting || !_formKey.currentState!.validate()) return;
 
@@ -58,7 +56,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         );
       }
     } finally {
-      // Hentikan loading sebelum dialog ditampilkan.
+      // stop loading sebelum dialog tampil
       if (mounted) {
         setState(() {
           _isSubmitting = false;
@@ -66,13 +64,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       }
     }
 
-    // Dialog hanya muncul jika permintaan berhasil.
+    // dialog cuma muncul kalau berhasil
     if (sent && mounted) {
       await _showSentDialog(email);
     }
   }
 
-  /// Dialog konfirmasi. Teksnya tidak menyatakan apakah email terdaftar.
+  // teks dialog tidak bilang email terdaftar atau tidak
   Future<void> _showSentDialog(String email) async {
     final goToReset = await showDialog<bool>(
       context: context,
@@ -108,8 +106,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     await _openReset();
   }
 
-  /// Membuka halaman Atur Ulang. Halaman ini diganti agar "Kembali ke Login"
-  /// di halaman berikutnya langsung menuju Login.
+  // halaman diganti biar "Kembali ke Login" langsung ke Login
   Future<void> _openReset() async {
     await Navigator.pushReplacement(
       context,
@@ -151,8 +148,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
         const SizedBox(height: 12),
 
-        // Jalan keluar jika dialog tadi ditutup atau aplikasi sempat ditutup:
-        // kode yang sudah ada di email tetap bisa dipakai.
+        // jalan keluar kalau dialog ditutup: kode di email
+        // tetap bisa dipakai
         Center(
           child: AuthLink(
             key: const Key('haveCodeLink'),

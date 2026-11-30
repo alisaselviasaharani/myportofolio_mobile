@@ -3,7 +3,6 @@ import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/widgets/illustrations.dart';
 import 'package:myportofolio_mobile/widgets/mascots.dart';
 
-/// Satu baris ringkasan pada dialog. [value] kosong ditampilkan sebagai "-".
 class SummaryItem {
   const SummaryItem({required this.label, required this.value, this.icon});
 
@@ -12,12 +11,9 @@ class SummaryItem {
   final IconData? icon;
 }
 
-/// Menampilkan dialog ringkasan isian formulir: ubur-ubur di kiri atas,
-/// tanda centang hijau, judul, kotak ringkasan, bintang laut, dan tombol OK.
-///
-/// Tombol OK menutup dialog lalu memanggil [onClosed], misalnya untuk
-/// mereset form. Parameter [closeLabel], [closeIcon], dan [emoji] dipertahankan
-/// agar pemanggil lama tetap kompatibel, tetapi tidak lagi mengubah tampilan.
+// dialog ringkasan isian form
+// closeLabel, closeIcon, emoji sudah tidak dipakai,
+// dibiarkan biar pemanggil lama tidak error
 Future<void> showSummaryDialog(
   BuildContext context, {
   required String title,
@@ -28,13 +24,11 @@ Future<void> showSummaryDialog(
   String emoji = '',
   VoidCallback? onClosed,
 }) {
-  // [onClosed] dipanggil setelah dialog benar-benar tertutup, apa pun caranya
-  // (tombol OK, ketuk di luar dialog, atau tombol kembali), sehingga form
-  // selalu berpindah ke hasilnya.
+  // onClosed dipanggil apa pun cara dialog ditutup
   return showDialog<void>(
     context: context,
     builder: (dialogContext) {
-      // AlertDialog transparan: tampilan kartu dibuat sendiri di dalam content.
+      // transparan, kartunya dibuat sendiri di content
       return AlertDialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -129,13 +123,11 @@ Future<void> showSummaryDialog(
                   ),
                 ),
               ),
-              // Ubur-ubur menonjol di kiri atas dialog.
               const Positioned(
                 left: 6,
                 top: -6,
                 child: JellyfishMascot(width: 62),
               ),
-              // Bintang laut di kanan bawah kotak ringkasan.
               const Positioned(
                 right: 8,
                 bottom: 56,

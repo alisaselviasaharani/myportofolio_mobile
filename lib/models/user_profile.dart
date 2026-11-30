@@ -1,4 +1,3 @@
-/// Data akun yang login, dari `GET /api/v1/auth/me/`.
 class UserProfile {
   const UserProfile({
     required this.username,
@@ -20,10 +19,8 @@ class UserProfile {
   final String email;
   final String fullName;
 
-  /// `true` jika akun superuser (pemilik portofolio): satu-satunya peran yang
-  /// boleh menambah, mengedit, dan menghapus data di backend.
+  // cuma superuser yang boleh tambah/edit/hapus data
   final bool isSuperuser;
 
-  /// Nama yang ditampilkan: nama lengkap, atau username jika kosong.
   String get displayName => fullName.isEmpty ? username : fullName;
 }

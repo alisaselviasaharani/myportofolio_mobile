@@ -15,11 +15,9 @@ import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/settings_tile.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman Pengaturan aplikasi.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
-  /// Membuka halaman akun dan profil.
   void _openAccount(BuildContext context) {
     Navigator.push(
       context,
@@ -27,7 +25,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  /// Membuka halaman notifikasi.
   void _openNotifications(BuildContext context) {
     Navigator.push(
       context,
@@ -35,7 +32,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  /// Membuka halaman pengaturan bahasa.
   void _openLanguage(BuildContext context) {
     Navigator.push(
       context,
@@ -43,7 +39,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  /// Menampilkan pilihan tema aplikasi.
   void _showThemePicker(BuildContext context, AppStrings strings) {
     final settings = context.read<AppSettings>();
 
@@ -89,7 +84,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  /// Menampilkan informasi aplikasi.
   void _showAbout(BuildContext context, AppStrings strings) {
     showDialog<void>(
       context: context,
@@ -108,7 +102,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  /// Mengelola proses logout.
   Future<void> _logout(
     BuildContext context, {
     required AppStrings strings,
@@ -179,7 +172,6 @@ class SettingsScreen extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(18, top + 10, 18, 120),
           child: Column(
             children: [
-              // Akun dan Profil.
               SettingsTile(
                 icon: Icons.person_outline,
                 title: strings.accountProfile,
@@ -188,7 +180,6 @@ class SettingsScreen extends StatelessWidget {
 
               const SizedBox(height: 8),
 
-              // Bahasa.
               SettingsTile(
                 icon: Icons.people_outline,
                 title: strings.language,
@@ -197,7 +188,6 @@ class SettingsScreen extends StatelessWidget {
 
               const SizedBox(height: 8),
 
-              // Notifikasi.
               SettingsTile(
                 icon: Icons.notifications_none,
                 title: strings.notifications,
@@ -206,7 +196,6 @@ class SettingsScreen extends StatelessWidget {
 
               const SizedBox(height: 8),
 
-              // Tampilan aplikasi.
               SettingsTile(
                 icon: Icons.wb_sunny_outlined,
                 title: strings.appearance,
@@ -216,7 +205,6 @@ class SettingsScreen extends StatelessWidget {
 
               const SizedBox(height: 8),
 
-              // Tentang aplikasi.
               SettingsTile(
                 icon: Icons.info_outline,
                 title: strings.about,
@@ -226,7 +214,6 @@ class SettingsScreen extends StatelessWidget {
 
               const SizedBox(height: 8),
 
-              // Keluar.
               SettingsTile(
                 icon: Icons.delete_outline,
                 title: strings.logout,

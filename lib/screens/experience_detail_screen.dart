@@ -15,13 +15,6 @@ import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_list_parts.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman "Detail Pengalaman" bergaya sama dengan Detail Pendidikan: panel
-/// gradasi dengan tombol bagikan, lencana ikon, tabel info (Perusahaan, Tipe,
-/// Periode, Tautan), dan Deskripsi. Baris yang kosong tidak ditampilkan.
-///
-/// Tombol edit membuka [ExperienceFormPage] berisi data ini (hasilnya
-/// langsung tampil di sini); tombol hapus meminta konfirmasi lalu menghapus
-/// data di Django dan menutup halaman.
 class ExperienceDetailScreen extends StatefulWidget {
   const ExperienceDetailScreen({super.key, required this.experience});
 
@@ -121,8 +114,7 @@ class _ExperienceDetailScreenState extends State<ExperienceDetailScreen> {
                         ],
                         badge: const ExperienceBadge(size: 68),
                         actions: [
-                          // Edit dan hapus hanya untuk superuser (tamu masih
-                          // melihatnya dan diminta login lebih dulu).
+                          // edit/hapus cuma superuser, tamu diminta login dulu
                           if (context.watch<AuthState>().showWriteActions) ...[
                             PortfolioRoundAction(
                               key: const Key('editButton'),

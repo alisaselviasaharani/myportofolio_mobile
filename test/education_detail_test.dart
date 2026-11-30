@@ -27,7 +27,7 @@ Future<void> _pumpDetail(WidgetTester tester, Education education) async {
   tester.view.physicalSize = const Size(800, 2000);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  // Form edit butuh ApiClient dan AuthState (server tidak dipanggil di sini).
+  // form edit butuh ApiClient dan AuthState (server tidak dipanggil)
   final client = ApiClient(
     baseUrl: 'http://test',
     client: MockClient((request) async => throw StateError('tidak dipakai')),

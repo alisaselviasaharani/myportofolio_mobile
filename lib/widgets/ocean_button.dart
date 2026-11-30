@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 
-/// Tombol utama selebar penuh berbentuk kapsul bergradasi tosca, dengan ikon
-/// opsional di kiri label.
 class OceanButton extends StatelessWidget {
   const OceanButton({
     super.key,
@@ -17,10 +15,8 @@ class OceanButton extends StatelessWidget {
   final VoidCallback onPressed;
   final IconData? icon;
 
-  /// Warna gradasi tombol (kiri ke kanan); bawaan tosca.
   final List<Color> colors;
 
-  /// Warna bayangan tombol.
   final Color shadowColor;
 
   @override

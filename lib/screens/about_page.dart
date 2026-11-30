@@ -17,19 +17,15 @@ import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/page_parts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Pembuka tautan luar. Dibuat sebagai tipe agar bisa diganti palsu di test.
+// biar bisa diganti palsu di test
 typedef LinkLauncher = Future<bool> Function(Uri uri);
 
 Future<bool> _launchLink(Uri uri) =>
     launchUrl(uri, mode: LaunchMode.externalApplication);
 
-/// Halaman "About Me": foto, nama, bio, data singkat (NPM dan program studi),
-/// tautan sosial media, dan jalan pintas ke halaman portofolio lain.
-/// Isinya mengikuti halaman About Me di website.
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key, this.linkLauncher});
 
-  /// Pembuka tautan. Bawaannya `url_launcher`; bisa diganti pada test.
   final LinkLauncher? linkLauncher;
 
   static const String name = 'Alisa Selvia Saharani';
@@ -59,7 +55,7 @@ class AboutPage extends StatelessWidget {
     ),
   ];
 
-  /// Membuka [social]. Jika gagal, alamatnya disalin agar bisa ditempel.
+  // kalau gagal, alamat disalin
   Future<void> _open(
     BuildContext context,
     _Social social,
@@ -73,8 +69,7 @@ class AboutPage extends StatelessWidget {
     }
     if (opened || !context.mounted) return;
 
-    // Tidak di-await: di test (dan platform tanpa clipboard) panggilan ini
-    // bisa tidak pernah selesai, dan SnackBar tidak akan muncul.
+    // tidak di-await, di test clipboard bisa tidak pernah selesai
     unawaited(
       Clipboard.setData(ClipboardData(text: social.uri.toString()))
           .catchError((_) {}),
@@ -278,7 +273,6 @@ class _Social {
   final Uri uri;
 }
 
-/// Satu kotak data singkat, mis. NPM atau Program.
 class _Fact extends StatelessWidget {
   const _Fact({required this.label, required this.value});
 
@@ -358,7 +352,6 @@ class _SocialChip extends StatelessWidget {
   }
 }
 
-/// Satu baris jalan pintas ke halaman lain.
 class _ShortcutRow extends StatelessWidget {
   const _ShortcutRow({
     super.key,

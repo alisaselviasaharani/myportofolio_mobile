@@ -8,9 +8,6 @@ import 'package:myportofolio_mobile/widgets/education_parts.dart';
 import 'package:myportofolio_mobile/widgets/ocean_background.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 
-/// Halaman "Favorit": pendidikan yang ditandai bintang di halaman detail.
-///
-/// Data dibaca dari [PortfolioStore.favorites]; menekan kartu membuka detail.
 class FavoriteScreen extends StatelessWidget {
   const FavoriteScreen({super.key});
 

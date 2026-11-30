@@ -3,11 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Jenis ilustrasi besar di kepala form.
 enum FormKind { education, experience, certification }
 
-/// Ilustrasi besar di kepala form (kotak desain 150 x 110), digambar dengan
-/// kode: topi wisuda + buku, koper, kurung kode, atau medali.
+// ilustrasi kepala form (150 x 110), digambar pakai kode
 class FormIllustration extends StatelessWidget {
   const FormIllustration({super.key, required this.kind, this.width = 150});
 
@@ -55,11 +53,9 @@ class _FormPainter extends CustomPainter {
       ..color = const Color(0xFFFFC83D);
     void line(double x1, double y1, double x2, double y2) =>
         canvas.drawLine(Offset(x1, y1), Offset(x2, y2), p);
-    // Kiri.
     line(14, 12, 24, 20);
     line(6, 28, 18, 28);
     line(14, 44, 24, 38);
-    // Kanan.
     line(136, 12, 126, 20);
     line(144, 28, 132, 28);
     line(136, 44, 126, 38);
@@ -72,7 +68,6 @@ class _FormPainter extends CustomPainter {
         const Radius.circular(4),
       );
       canvas.drawRRect(r, Paint()..color = c);
-      // Tepi halaman.
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(x + w * 0.12, y + 4, w * 0.82, 7),
@@ -87,7 +82,6 @@ class _FormPainter extends CustomPainter {
     book(26, 77, 100, const Color(0xFFF5A33A));
     book(34, 62, 88, const Color(0xFF2BA6B8));
 
-    // Badan topi.
     canvas.drawPath(
       Path()
         ..moveTo(50, 36)
@@ -97,7 +91,6 @@ class _FormPainter extends CustomPainter {
         ..close(),
       Paint()..color = const Color(0xFF3B2F96),
     );
-    // Papan topi.
     canvas.drawPath(
       Path()
         ..moveTo(75, 8)
@@ -112,7 +105,7 @@ class _FormPainter extends CustomPainter {
           const [Color(0xFF6D5CD6), Color(0xFF3B2F96)],
         ),
     );
-    // Tali dan jumbai kuning.
+    // tali dan jumbai kuning
     final tassel = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -141,7 +134,6 @@ class _FormPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..strokeWidth = 4
       ..color = _navy;
-    // Pegangan.
     canvas.drawPath(
       Path()
         ..moveTo(54, 36)
@@ -218,7 +210,6 @@ class _FormPainter extends CustomPainter {
         ..strokeWidth = 2.5
         ..color = Colors.white.withValues(alpha: 0.75),
     );
-    // Kilau.
     canvas.drawOval(
       const Rect.fromLTWH(54, 20, 14, 8),
       Paint()..color = Colors.white.withValues(alpha: 0.55),
@@ -230,7 +221,6 @@ class _FormPainter extends CustomPainter {
       oldDelegate.kind != kind;
 }
 
-/// Bintang laut oranye berwajah (kotak desain 60 x 60).
 class StarfishMascot extends StatelessWidget {
   const StarfishMascot({super.key, this.size = 44});
 
@@ -299,7 +289,6 @@ class _StarfishPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Kuda laut kuning (kotak desain 60 x 100).
 class SeahorseMascot extends StatelessWidget {
   const SeahorseMascot({super.key, this.height = 80});
 
@@ -324,7 +313,6 @@ class _SeahorsePainter extends CustomPainter {
     canvas.scale(size.width / 60, size.height / 100);
     const yellow = Color(0xFFFFC857);
     const orange = Color(0xFFF59E1B);
-    // Badan melengkung dan ekor menggulung.
     final body = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -335,7 +323,6 @@ class _SeahorsePainter extends CustomPainter {
       ..cubicTo(50, 46, 46, 64, 32, 76)
       ..cubicTo(22, 86, 30, 96, 38, 90);
     canvas.drawPath(bodyPath, body);
-    // Garis perut.
     final belly = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -344,7 +331,6 @@ class _SeahorsePainter extends CustomPainter {
     for (final y in const [48.0, 56.0, 64.0]) {
       canvas.drawArc(Rect.fromLTWH(30, y - 6, 16, 12), -0.4, 1.6, false, belly);
     }
-    // Sirip punggung.
     canvas.drawPath(
       Path()
         ..moveTo(46, 50)
@@ -352,7 +338,6 @@ class _SeahorsePainter extends CustomPainter {
         ..quadraticBezierTo(46, 60, 46, 50),
       Paint()..color = orange,
     );
-    // Kepala dan moncong.
     canvas.drawCircle(const Offset(32, 24), 15, Paint()..color = yellow);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -361,12 +346,10 @@ class _SeahorsePainter extends CustomPainter {
       ),
       Paint()..color = yellow,
     );
-    // Jambul.
     final crest = Paint()..color = orange;
     for (final x in const [24.0, 32.0, 40.0]) {
       canvas.drawCircle(Offset(x, 9), 3.2, crest);
     }
-    // Wajah.
     canvas.drawCircle(const Offset(33, 22), 3.2, Paint()..color = Colors.white);
     canvas.drawCircle(
       const Offset(33.4, 22),
@@ -385,12 +368,8 @@ class _SeahorsePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Kepiting merah (kotak desain 110 x 70).
-///
-/// Bergerak sekali saat muncul: berjalan menyamping kiri-kanan sambil
-/// mengangkat capit bergantian, lalu diam. Ketuk kepiting untuk mengulang.
-/// Animasinya berhenti sendiri (tidak berulang selamanya), jadi aman untuk
-/// `pumpAndSettle()` pada widget test.
+// jalan menyamping sekali pas muncul, ketuk buat ulang
+// animasi berhenti sendiri, jadi aman buat pumpAndSettle
 class CrabMascot extends StatefulWidget {
   const CrabMascot({super.key, this.width = 90});
 
@@ -425,7 +404,7 @@ class _CrabMascotState extends State<CrabMascot>
         animation: _controller,
         builder: (context, _) {
           final t = _controller.value;
-          // 0 saat diam, 1 saat paling aktif (awal dan akhir selalu diam).
+          // 0 pas diam, 1 pas paling aktif
           final energy = math.sin(math.pi * t);
           final dx = math.sin(t * math.pi * 4) * 0.12 * widget.width * energy;
           return Transform.translate(
@@ -464,7 +443,7 @@ class _CrabPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / 110, size.height / 70);
 
-    // Kaki: dua ruas, bergoyang bergantian saat berjalan.
+    // kaki bergoyang bergantian saat jalan
     final legPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -486,7 +465,6 @@ class _CrabPainter extends CustomPainter {
       }
     }
 
-    // Lengan dan capit: capit kiri dan kanan terangkat bergantian.
     final armPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -502,7 +480,6 @@ class _CrabPainter extends CustomPainter {
       canvas.translate(claw.dx, claw.dy);
       canvas.rotate(-s * 0.4); // mulut capit menghadap ke dalam
       canvas.drawCircle(Offset.zero, 11.5, Paint()..color = _red);
-      // Celah capit.
       canvas.drawPath(
         Path()
           ..moveTo(-3.4, -12)
@@ -519,7 +496,6 @@ class _CrabPainter extends CustomPainter {
       canvas.restore();
     }
 
-    // Badan.
     canvas.drawOval(
       const Rect.fromLTWH(21, 28, 68, 38),
       Paint()
@@ -533,12 +509,10 @@ class _CrabPainter extends CustomPainter {
       const Rect.fromLTWH(36, 31, 22, 8),
       Paint()..color = const Color(0x40FFFFFF),
     );
-    // Pipi merona.
     final blush = Paint()..color = const Color(0x99FF9AB0);
     canvas.drawCircle(const Offset(38, 50), 4.2, blush);
     canvas.drawCircle(const Offset(72, 50), 4.2, blush);
 
-    // Mata di atas tangkai pendek.
     final stalk = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -559,7 +533,6 @@ class _CrabPainter extends CustomPainter {
       );
     }
 
-    // Senyum.
     canvas.drawArc(
       const Rect.fromLTWH(48, 41, 14, 10),
       0.25,

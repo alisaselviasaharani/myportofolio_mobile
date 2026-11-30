@@ -20,11 +20,11 @@ final _imageUrlField = find.byKey(const Key('imageUrlField'));
 final _saveButton = find.widgetWithText(OceanButton, 'Simpan');
 const _title = 'Juara 1 Mencintai Diri Sendiri';
 Future<void> _pumpForm(WidgetTester tester) async {
-  // Layar setinggi cukup agar semua field terlihat tanpa menggulir.
+  // layar cukup tinggi biar semua field terlihat
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  // Server palsu: GET (daftar setelah simpan) kosong, POST membalas data + id.
+  // server palsu: GET kosong, POST balas data + id
   final client = ApiClient(
     baseUrl: 'http://test',
     client: MockClient((request) async {
@@ -42,7 +42,6 @@ Future<void> _pumpForm(WidgetTester tester) async {
     MultiProvider(
       providers: [
         Provider.value(value: client),
-        // Sudah login, jadi guard langsung lolos.
         ChangeNotifierProvider(
           create: (_) =>
               AuthState(client, initialToken: 'tok', initialIsSuperuser: true),
@@ -147,14 +146,12 @@ void main() {
       );
     }
 
-    // Data dikirim ke Django lalu tersimpan di PortfolioStore.
     expect(PortfolioStore.instance.achievements.value, hasLength(1));
     expect(PortfolioStore.instance.achievements.value.first.id, 'ach-1');
 
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
 
-    // Form ditutup dan diganti daftar sertifikasi.
     expect(find.byType(Dialog), findsNothing);
     expect(find.byType(AchievementFormPage), findsNothing);
     expect(find.byType(AchievementListScreen), findsOneWidget);

@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 
-/// Membungkus sebuah field dengan label tebal di atasnya, dan tanda bintang
-/// merah jika [isRequired]. Sekaligus memberi jarak antarfield.
 class LabeledField extends StatelessWidget {
   const LabeledField({
     super.key,
@@ -16,7 +14,6 @@ class LabeledField extends StatelessWidget {
   final Widget child;
   final bool isRequired;
 
-  /// Menambahkan teks ringan " (opsional)" setelah label.
   final bool isOptional;
 
   @override

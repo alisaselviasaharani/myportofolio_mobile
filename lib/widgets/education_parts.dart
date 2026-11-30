@@ -3,8 +3,6 @@ import 'package:myportofolio_mobile/models/education.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/utils/institution_assets.dart';
 
-/// Lencana bulat logo institusi (logo UI jika dikenali, selain itu ikon
-/// sekolah di atas gradasi biru).
 class InstitutionBadge extends StatelessWidget {
   const InstitutionBadge({
     super.key,
@@ -58,7 +56,6 @@ class InstitutionBadge extends StatelessWidget {
   }
 }
 
-/// Label status hijau kecil: `Aktif` atau `Lulus`.
 class EducationStatusChip extends StatelessWidget {
   const EducationStatusChip({super.key, required this.label});
 
@@ -84,8 +81,6 @@ class EducationStatusChip extends StatelessWidget {
   }
 }
 
-/// Kartu satu riwayat pendidikan (logo, institusi, jenjang, periode, status),
-/// dipakai di halaman Daftar dan Favorit.
 class EducationCard extends StatelessWidget {
   const EducationCard({
     super.key,

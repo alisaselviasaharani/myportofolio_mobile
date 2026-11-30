@@ -3,7 +3,6 @@ import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/widgets/education_parts.dart';
 
-/// Lencana bulat ikon pekerjaan (pengganti logo institusi pada Education).
 class ExperienceBadge extends StatelessWidget {
   const ExperienceBadge({super.key, this.size = 62});
 
@@ -44,8 +43,6 @@ class ExperienceBadge extends StatelessWidget {
   }
 }
 
-/// Kartu satu experience (ikon, posisi, perusahaan, periode, tipe), gayanya
-/// sama dengan [EducationCard].
 class ExperienceCard extends StatelessWidget {
   const ExperienceCard({
     super.key,

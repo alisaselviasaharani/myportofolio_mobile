@@ -3,11 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Maskot bawah laut yang digambar dengan kode (tanpa file gambar), sehingga
-/// tajam di ukuran berapa pun. Setiap maskot dibuat dalam kotak desain tetap
-/// lalu diskalakan mengikuti ukuran widget.
+// maskot digambar pakai kode, skala mengikuti ukuran widget
 
-/// Ubur-ubur ungu lucu (kotak desain 110 x 140).
 class JellyfishMascot extends StatelessWidget {
   const JellyfishMascot({super.key, this.width = 96});
 
@@ -31,7 +28,7 @@ class _JellyfishPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / 110, size.height / 140);
 
-    // Tentakel: lengkung bergelombang, makin ke tengah makin panjang.
+    // tentakel bergelombang
     final tentacle = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -59,7 +56,6 @@ class _JellyfishPainter extends CustomPainter {
       canvas.drawPath(path, tentacle);
     }
 
-    // Kubah.
     final dome = Path()
       ..moveTo(8, 64)
       ..cubicTo(6, 26, 30, 4, 55, 4)
@@ -78,13 +74,11 @@ class _JellyfishPainter extends CustomPainter {
           const [Color(0xFFD3C2FF), Color(0xFFA98CEC)],
         ),
     );
-    // Kilau di kiri atas.
     canvas.drawOval(
       const Rect.fromLTWH(22, 14, 34, 18),
       Paint()..color = Colors.white.withValues(alpha: 0.45),
     );
 
-    // Wajah: pipi, mata, senyum.
     final cheek = Paint()
       ..color = const Color(0xFFFF8FB5).withValues(alpha: 0.6);
     canvas.drawOval(const Rect.fromLTWH(24, 46, 14, 9), cheek);
@@ -114,7 +108,6 @@ class _JellyfishPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Ikan badut oranye menghadap ke kiri (kotak desain 90 x 56).
 class ClownfishMascot extends StatelessWidget {
   const ClownfishMascot({super.key, this.width = 64});
 
@@ -141,7 +134,6 @@ class _ClownfishPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / 90, size.height / 56);
 
-    // Ekor di kanan.
     final tail = Path()
       ..moveTo(66, 28)
       ..quadraticBezierTo(76, 14, 88, 10)
@@ -150,7 +142,6 @@ class _ClownfishPainter extends CustomPainter {
       ..close();
     canvas.drawPath(tail, Paint()..color = _orangeDark);
 
-    // Sirip atas dan bawah.
     final fin = Paint()..color = _orangeDark;
     canvas.drawPath(
       Path()
@@ -169,7 +160,7 @@ class _ClownfishPainter extends CustomPainter {
       fin,
     );
 
-    // Badan + garis putih (dipotong mengikuti bentuk badan).
+    // badan + garis putih (dipotong ikut bentuk badan)
     const body = Rect.fromLTWH(6, 8, 64, 40);
     canvas.save();
     canvas.clipPath(Path()..addOval(body));
@@ -199,7 +190,6 @@ class _ClownfishPainter extends CustomPainter {
     }
     canvas.restore();
 
-    // Mata dan senyum.
     canvas.drawCircle(const Offset(17, 25), 4.2, Paint()..color = Colors.white);
     canvas.drawCircle(
       const Offset(16.6, 25),
@@ -225,13 +215,11 @@ class _ClownfishPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Rumput laut hijau untuk menghiasi sisi kartu (kotak desain 70 x 70).
 class Seaweed extends StatelessWidget {
   const Seaweed({super.key, this.size = 56, this.flip = false});
 
   final double size;
 
-  /// Cerminkan secara horizontal (untuk sisi kanan).
   final bool flip;
 
   @override
@@ -282,7 +270,6 @@ class _SeaweedPainter extends CustomPainter {
         );
       canvas.drawPath(path, stem);
     }
-    // Karang oranye kecil di sebelah kanan.
     stem
       ..color = const Color(0xFFFF9F43)
       ..strokeWidth = 3.5;

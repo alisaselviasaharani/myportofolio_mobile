@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 
-/// Foto profil kecil di kanan AppBar (dipakai halaman Skills dan Contact).
 class OceanAvatarAction extends StatelessWidget {
   const OceanAvatarAction({super.key});
 
@@ -21,7 +20,6 @@ class OceanAvatarAction extends StatelessWidget {
   }
 }
 
-/// Banner di atas halaman: maskot GIF di kiri, judul dan subjudul di kanan,
 class HeroBanner extends StatelessWidget {
   const HeroBanner({
     super.key,
@@ -33,7 +31,6 @@ class HeroBanner extends StatelessWidget {
     this.decoration,
   });
 
-  /// Lokasi GIF/gambar maskot (harus terdaftar di `pubspec.yaml`).
   final String mascotAsset;
   final double mascotWidth;
   final String title;
@@ -115,7 +112,7 @@ class HeroBanner extends StatelessWidget {
             ],
           ),
         ),
-        // Maskot di kiri, sedikit menonjol keluar banner.
+        // maskot sedikit keluar dari banner
         Positioned(
           left: 6,
           top: 0,
@@ -136,7 +133,6 @@ class HeroBanner extends StatelessWidget {
   }
 }
 
-/// Panel kaca yang membungkus satu bagian halaman.
 class GlassPanel extends StatelessWidget {
   const GlassPanel({
     super.key,
@@ -168,8 +164,6 @@ class GlassPanel extends StatelessWidget {
   }
 }
 
-/// Pil judul bagian berwarna (ikon + teks), dengan lebar mengikuti isi atau
-/// selebar penuh jika [expand] `true`.
 class SectionPill extends StatelessWidget {
   const SectionPill({
     super.key,

@@ -15,13 +15,6 @@ import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_list_parts.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman "Detail Sertifikasi" bergaya sama dengan Detail Pendidikan:
-/// gambar achievement dari Django (atau panel gradasi jika kosong), tombol
-/// bagikan, lencana, tabel info (Kategori, Periode), dan Deskripsi.
-///
-/// Tombol edit membuka [AchievementFormPage] berisi data ini (hasilnya
-/// langsung tampil di sini); tombol hapus meminta konfirmasi lalu menghapus
-/// data di Django dan menutup halaman.
 class AchievementDetailScreen extends StatefulWidget {
   const AchievementDetailScreen({super.key, required this.achievement});
 
@@ -145,8 +138,7 @@ class _AchievementDetailScreenState extends State<AchievementDetailScreen> {
                               ),
                         badge: AchievementBadge(achievement: a, size: 68),
                         actions: [
-                          // Edit dan hapus hanya untuk superuser (tamu masih
-                          // melihatnya dan diminta login lebih dulu).
+                          // edit/hapus cuma superuser, tamu disuruh login
                           if (context.watch<AuthState>().showWriteActions) ...[
                             PortfolioRoundAction(
                               key: const Key('editButton'),

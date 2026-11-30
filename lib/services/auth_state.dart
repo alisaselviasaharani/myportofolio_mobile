@@ -2,11 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Menyimpan token autentikasi sesi saat ini.
-///
-/// Token selalu ada di memori. Jika pengguna mencentang "Ingat saya", token
-/// juga disimpan di penyimpanan lokal (kunci `auth_token`) dan dipulihkan
-/// lewat [restore] saat aplikasi dibuka lagi.
+// token selalu di memori, disimpan lokal kalau 'Ingat saya'
 class AuthState extends ChangeNotifier {
   AuthState(
     this._apiClient, {
@@ -20,28 +16,20 @@ class AuthState extends ChangeNotifier {
   final ApiClient _apiClient;
   String? _token;
 
-  /// Peran akun, diambil dari `GET /api/v1/auth/me/` setelah login/restore.
   bool _isSuperuser;
 
-  /// `true` jika ada token yang tersimpan di penyimpanan lokal.
   bool _stored = false;
 
   String? get token => _token;
 
   bool get isLoggedIn => _token != null;
 
-  /// `true` hanya jika sudah login dan akunnya superuser. Hanya superuser yang
-  /// boleh menambah, mengedit, dan menghapus data (aturan yang sama dipaksakan
-  /// server lewat permission DRF, jadi ini hanya untuk menyembunyikan tombol).
+  // cuma buat sembunyikan tombol, server tetap cek lewat DRF
   bool get isSuperuser => _token != null && _isSuperuser;
 
-  /// Apakah tombol tambah/edit/hapus perlu ditampilkan. Tamu tetap melihatnya
-  /// (menekannya mengarahkan ke Login), akun login biasa tidak, dan superuser
-  /// selalu. Penegakan sebenarnya tetap di [ensureSuperuser] dan di server.
+  // tamu tetap lihat tombol (diarahkan ke Login)
   bool get showWriteActions => !isLoggedIn || isSuperuser;
 
-  /// Memulihkan token yang tersimpan ("Ingat saya"). Tidak melakukan apa-apa
-  /// jika belum ada token atau penyimpanan tidak bisa dibaca.
   Future<void> restore() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -53,7 +41,7 @@ class AuthState extends ChangeNotifier {
         notifyListeners();
       }
     } catch (_) {
-      // Abaikan: pengguna cukup login ulang.
+      // abaikan, tinggal login ulang
     }
   }
 
@@ -68,7 +56,6 @@ class AuthState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Login dengan ID token Google (ditukar menjadi token DRF oleh backend).
   Future<void> loginWithGoogle(String idToken, {bool remember = false}) async {
     _token = await _apiClient.loginWithGoogle(idToken);
     await _persist(remember);
@@ -82,8 +69,7 @@ class AuthState extends ChangeNotifier {
     try {
       await _apiClient.logout(token: current);
     } on ApiException {
-      // Token mungkin sudah kedaluwarsa/dicabut di server; sesi lokal tetap
-      // harus dibersihkan.
+      // token mungkin sudah kedaluwarsa, sesi lokal tetap dibersihkan
     } finally {
       _token = null;
       _isSuperuser = false;
@@ -92,9 +78,7 @@ class AuthState extends ChangeNotifier {
     }
   }
 
-  /// Mengambil peran akun dari server. Gagal (jaringan/server) berarti diperlakukan
-  /// sebagai bukan superuser; token yang ditolak (401) berarti sesi sudah tidak
-  /// berlaku sehingga dihapus.
+  // gagal jaringan dianggap bukan superuser, 401 berarti sesi dihapus
   Future<void> _loadRole() async {
     final token = _token;
     if (token == null) return;
@@ -112,8 +96,6 @@ class AuthState extends ChangeNotifier {
     }
   }
 
-  /// Menyimpan token jika [remember], atau menghapus token tersimpan.
-  /// Penyimpanan tidak disentuh jika tidak ada yang perlu disimpan/dihapus.
   Future<void> _persist(bool remember) async {
     final shouldSave = remember && _token != null;
     if (!shouldSave && !_stored) return;
@@ -128,7 +110,7 @@ class AuthState extends ChangeNotifier {
         _stored = false;
       }
     } catch (_) {
-      // Abaikan: sesi tetap berjalan di memori.
+      // abaikan, sesi tetap jalan di memori
     }
   }
 }

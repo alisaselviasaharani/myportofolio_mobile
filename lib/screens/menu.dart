@@ -12,7 +12,6 @@ import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/skills_page.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
-
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/utils/snackbar.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
@@ -23,16 +22,10 @@ import 'package:myportofolio_mobile/widgets/ocean_background.dart';
 import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman utama aplikasi MyPortfolio.
-///
-/// Isinya: kartu sapaan bermaskot ubur-ubur, grid 2 kolom [ItemCard] aksi
-/// (data dari [items]) di dalam panel kaca, dan bagian "My Portfolio" yang
-/// jumlah itemnya mengikuti [PortfolioStore].
 class MyHomePage extends StatelessWidget {
   MyHomePage({super.key});
 
-  // Daftar tombol aksi. Warna dan halaman tujuan tiap tombol didefinisikan
-  // di sini (satu sumber).
+  // daftar tombol aksi, warna dan tujuan diatur di sini
   final List<ItemHomepage> items = [
     ItemHomepage(
       'Add Education',
@@ -55,7 +48,7 @@ class MyHomePage extends StatelessWidget {
       OceanColors.cardPurple,
       iconColor: const Color(0xFF4A56C4),
       pageBuilder: (context) => const ExperienceFormPage(),
-      // Hanya superuser yang boleh menambah (route guard: login + peran).
+      // cuma superuser yang boleh tambah
       requiresAuth: true,
       requiresSuperuser: true,
     ),
@@ -92,10 +85,8 @@ class MyHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Kartu Add ... hanya untuk superuser (tamu masih melihatnya dan diminta login).
     final showWrite = context.watch<AuthState>().showWriteActions;
     return Scaffold(
-      // Latar laut tampil juga di balik gelombang header.
       extendBodyBehindAppBar: true,
       extendBody: true,
       appBar: oceanAppBar(
@@ -103,12 +94,11 @@ class MyHomePage extends StatelessWidget {
         centerTitle: true,
         actions: const [_AvatarAction()],
       ),
-      // Drawer menu untuk navigasi antarhalaman.
       drawer: const LeftDrawer(selected: DrawerDestination.home),
       bottomNavigationBar: const OceanBottomBar(homeSelected: true),
       body: OceanBackground(
         child: SingleChildScrollView(
-          // Batasi lebar agar tampilan tetap proporsional di layar lebar.
+          // batasi lebar di layar lebar
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
@@ -124,7 +114,6 @@ class MyHomePage extends StatelessWidget {
                   children: [
                     const _HeroCard(),
                     const SizedBox(height: 14.0),
-                    // Panel kaca berisi grid kartu aksi 2 kolom.
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -135,20 +124,17 @@ class MyHomePage extends StatelessWidget {
                         ),
                       ),
                       child: GridView.count(
-                        // Kisi tidak scroll sendiri; scroll ditangani halaman.
                         physics: const NeverScrollableScrollPhysics(),
                         padding: EdgeInsets.zero,
                         crossAxisSpacing: 12,
                         mainAxisSpacing: 12,
                         crossAxisCount: 2,
                         childAspectRatio: 1.8,
-                        // shrinkWrap agar ukuran kisi menyesuaikan tinggi anak.
                         shrinkWrap: true,
                         children: [
                           for (final item in items)
                             if (!item.requiresSuperuser || showWrite)
                               ItemCard(item),
-                          // Kartu Login/Logout mengikuti state login.
                           const _AuthCard(),
                         ],
                       ),
@@ -166,9 +152,6 @@ class MyHomePage extends StatelessWidget {
   }
 }
 
-/// Kartu Login (jika belum login) atau Logout (jika sudah login).
-///
-/// Memakai `context.watch` sehingga berganti otomatis saat state berubah.
 class _AuthCard extends StatelessWidget {
   const _AuthCard();
 
@@ -210,7 +193,6 @@ class _AuthCard extends StatelessWidget {
   }
 }
 
-/// Foto profil kecil di kanan AppBar.
 class _AvatarAction extends StatelessWidget {
   const _AvatarAction();
 
@@ -230,7 +212,6 @@ class _AvatarAction extends StatelessWidget {
   }
 }
 
-/// Kartu sapaan di bagian atas beranda, dengan ubur-ubur di kanan.
 class _HeroCard extends StatelessWidget {
   const _HeroCard();
 
@@ -286,14 +267,12 @@ class _HeroCard extends StatelessWidget {
             ],
           ),
         ),
-        // Rumput laut di dua sudut bawah kartu.
         const Positioned(left: 2, bottom: -14, child: Seaweed(size: 54)),
         const Positioned(
           right: 2,
           bottom: -14,
           child: Seaweed(size: 54, flip: true),
         ),
-        // Ubur-ubur menonjol sedikit di atas kartu.
         const Positioned(
           right: 10,
           top: -22,
@@ -304,10 +283,6 @@ class _HeroCard extends StatelessWidget {
   }
 }
 
-/// Bagian "My Portfolio": daftar bagian beserta jumlah itemnya.
-///
-/// Jumlah diambil dari [PortfolioStore] lewat [ValueListenableBuilder],
-/// sehingga ikut berubah setelah form disimpan.
 class _PortfolioSection extends StatelessWidget {
   const _PortfolioSection();
 
@@ -422,7 +397,7 @@ class _PortfolioTile extends StatelessWidget {
   final String title;
   final int count;
 
-  /// Aksi saat ditekan; `null` menampilkan SnackBar "akan hadir".
+  // aksi saat ditekan, null = SnackBar "akan hadir"
   final VoidCallback? onTap;
 
   @override
@@ -503,30 +478,22 @@ class _PortfolioTile extends StatelessWidget {
   }
 }
 
-/// Model data untuk satu tombol aksi pada halaman utama.
-///
-/// Warna disimpan langsung di model sehingga [ItemCard] cukup membaca
-/// `item.color` tanpa percabangan if-else per tombol. Halaman tujuan juga
-/// disimpan di model lewat [pageBuilder], sehingga menambah kartu baru cukup
-/// dengan mendaftarkannya di daftar `items` tanpa mengubah [ItemCard].
+// data satu tombol aksi di beranda
 class ItemHomepage {
   final String name;
   final IconData icon;
   final Color color;
 
-  /// Warna ikon pada kartu.
   final Color iconColor;
 
-  /// Pembuat halaman tujuan. `null` berarti kartu hanya menampilkan SnackBar.
   final WidgetBuilder? pageBuilder;
 
-  /// `true` jika halaman tujuan hanya boleh dibuka setelah login.
+  // true kalau harus login dulu
   final bool requiresAuth;
 
-  /// `true` jika halaman tujuan hanya untuk superuser (kartu Add ...).
   final bool requiresSuperuser;
 
-  /// Aksi khusus (menggantikan SnackBar + navigasi bawaan), mis. Login/Logout.
+  // aksi khusus, mis. Login/Logout
   final Future<void> Function(BuildContext context)? onTap;
 
   ItemHomepage(

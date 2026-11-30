@@ -1,4 +1,3 @@
-/// Pemformat tanggal/periode sederhana (tanpa paket `intl`).
 const List<String> _monthNames = [
   'Jan',
   'Feb',
@@ -14,21 +13,15 @@ const List<String> _monthNames = [
   'Des',
 ];
 
-/// Mengubah [date] menjadi teks seperti `5 Nov 2026`.
 String formatDate(DateTime date) {
   return '${date.day} ${_monthNames[date.month - 1]} ${date.year}';
 }
 
-/// Mengubah [date] menjadi teks bulan-tahun seperti `Sep 2023`.
 String formatMonthYear(DateTime date) {
   return '${_monthNames[date.month - 1]} ${date.year}';
 }
 
-/// Menyusun teks periode dari [start] dan [end] (opsional).
-///
-/// Jika [end] kosong atau jatuh pada hari yang sama dengan [start], hasilnya
-/// satu tanggal saja. Hasilnya selalu jauh di bawah batas 50 karakter pada
-/// field `period` di model Django.
+// kalau end kosong atau sama dengan start, cukup satu tanggal
 String formatPeriod(DateTime start, DateTime? end) {
   if (end == null) {
     return formatDate(start);
@@ -43,10 +36,6 @@ String formatPeriod(DateTime start, DateTime? end) {
   return '${formatDate(start)} - ${formatDate(end)}';
 }
 
-/// Periode bulan-tahun untuk daftar pendidikan, misalnya `Sep 2023 – Jun 2027`.
-///
-/// Jika [end] kosong: `Sep 2023 – Sekarang` saat [isCurrent], atau hanya
-/// `Sep 2023` jika sudah tidak aktif.
 String formatMonthPeriod(
   DateTime start,
   DateTime? end, {
@@ -59,9 +48,7 @@ String formatMonthPeriod(
   return isCurrent ? '$from – Sekarang' : from;
 }
 
-/// Membaca kembali teks hasil [formatPeriod], misalnya `5 Nov 2026` atau
-/// `5 Nov 2026 - 10 Des 2026`. Mengembalikan `null` jika formatnya tidak
-/// dikenali (misalnya periode yang diketik manual di Django).
+// kebalikan formatPeriod, null kalau format tidak dikenali
 ({DateTime start, DateTime? end})? parsePeriod(String text) {
   final parts = text.trim().split(RegExp(r'\s+-\s+'));
   if (parts.isEmpty || parts.length > 2) {
@@ -92,12 +79,10 @@ DateTime? _parseDate(String text) {
   }
   final day = int.parse(match.group(1)!);
   final date = DateTime(int.parse(match.group(3)!), month + 1, day);
-  // Menolak tanggal yang tidak ada (misalnya 31 Feb) karena DateTime menggulung.
+  // tolak tanggal yang tidak ada (31 Feb) karena DateTime menggulung
   return date.day == day ? date : null;
 }
 
-/// Membaca teks bulan-tahun seperti `Jun 2027` menjadi tanggal 1 bulan itu.
-/// Mengembalikan `null` jika formatnya tidak dikenali.
 DateTime? parseMonthYear(String text) {
   final match = RegExp(r'^(\S+)\s+(\d{4})$').firstMatch(text.trim());
   if (match == null) {
@@ -152,13 +137,8 @@ const Map<String, int> _anyMonth = {
   'december': 12,
 };
 
-/// `true` jika [period] menandakan pendidikan/pengalaman yang masih berjalan.
-///
-/// Periode di Django berupa teks bebas, jadi pembacanya sengaja toleran:
-/// - kata `Sekarang`, `Saat ini`, `Present`, `Now`, `Aktif` -> berjalan;
-/// - tanggal akhir (bagian setelah `-`, `–`, `s/d`, `sampai`, `to`) yang belum
-///   lewat -> berjalan, baik ditulis `Jun 2027`, `27 November 2027`,
-///   `June 2027`, maupun hanya `2027` (dianggap berakhir 31 Desember).
+// periode di Django teks bebas, jadi pembacanya sengaja toleran
+// ("Sekarang", "Present", atau tanggal akhir yang belum lewat)
 bool isPeriodOngoing(String period, {DateTime? now}) {
   final text = period.trim().toLowerCase();
   if (text.isEmpty) {

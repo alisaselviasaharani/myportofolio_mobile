@@ -12,12 +12,7 @@ import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/ocean_button.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman "Profil": identitas akun yang sedang login (diambil dari
-/// `GET /api/v1/auth/me/`), ringkasan jumlah data (dari [PortfolioStore]),
-/// dan tombol Login/Logout sesuai [AuthState].
-///
-/// Saat belum login, kartu identitas meminta pengguna login. Saat token
-/// berubah (login atau logout), profil dimuat ulang atau dikosongkan.
+// profil: data akun dari /auth/me/, ringkasan dari PortfolioStore
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -51,7 +46,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
-  /// Memuat ulang profil jika token berubah (login/logout).
+  // muat ulang profil kalau token berubah
   void _onAuthChanged() {
     final token = _auth.token;
     if (token == _loadedToken) {
@@ -238,7 +233,6 @@ class _IdentityCard extends StatelessWidget {
   final bool failed;
   final VoidCallback onRetry;
 
-  /// Huruf pertama nama untuk avatar, atau `?` jika nama kosong.
   static String _initial(UserProfile profile) {
     final name = profile.displayName.trim();
     return name.isEmpty ? '?' : name.substring(0, 1).toUpperCase();

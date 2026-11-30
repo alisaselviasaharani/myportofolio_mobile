@@ -13,8 +13,7 @@ import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:provider/provider.dart';
 
-/// Respons JSON berenkode UTF-8. Tanpa header charset, `http.Response`
-/// memakai Latin-1 sehingga tanda "–" pada periode membuat server palsu error.
+// wajib charset, kalau tidak Latin-1 bikin tanda – error
 http.Response _jsonResponse(Object body, [int status = 200]) => http.Response(
   jsonEncode(body),
   status,
@@ -46,8 +45,6 @@ Education _sma() => Education(
   period: 'Jul 2020 – Jun 2023',
 );
 
-/// Membuka daftar dengan server palsu. Server membalas isi store saat ini
-/// (hanya field yang disimpan Django), kecuali [handler] diberikan.
 Future<void> _pumpList(
   WidgetTester tester, {
   MockClientHandler? handler,
@@ -189,7 +186,7 @@ void main() {
 
     expect(find.text('Universitas Gadjah Mada'), findsOneWidget);
     expect(find.text('S2 – Teknik Informatika'), findsOneWidget);
-    // Periode berakhir "Sekarang" dibaca sebagai status Aktif.
+    // periode berakhir Sekarang dianggap Aktif
     expect(find.text('Aktif'), findsOneWidget);
     expect(PortfolioStore.instance.educations.value, hasLength(1));
   });

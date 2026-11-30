@@ -3,12 +3,8 @@ import 'dart:convert';
 import 'package:myportofolio_mobile/config.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 
-/// Mengubah error dari permintaan auth menjadi pesan yang mudah dipahami.
-///
-/// [failed] adalah kalimat dasar, mis. "Login gagal". Jika server membalas
-/// 400 atau 401 dan [rejected] diberikan, [rejected] yang dipakai. Error
-/// selain [ApiException] dianggap masalah koneksi (server mati, alamat
-/// salah, atau CORS di Chrome).
+// ubah error auth jadi pesan yang gampang dimengerti
+// selain ApiException dianggap masalah koneksi
 String authErrorMessage(
   Object error, {
   required String failed,
@@ -31,8 +27,7 @@ String authErrorMessage(
   return 'Tidak dapat terhubung ke $apiBaseUrl: $error';
 }
 
-/// Pesan yang dikirim server di badan respons error (`detail`, `error`,
-/// `message`, atau `non_field_errors`), atau `null` jika tidak ada/bukan JSON.
+// ambil pesan dari body error server, null kalau bukan JSON
 String? apiErrorDetail(ApiException error) {
   try {
     final decoded = jsonDecode(error.message);
@@ -46,7 +41,7 @@ String? apiErrorDetail(ApiException error) {
       return (nonField.first as String).trim();
     }
   } catch (_) {
-    // Badan bukan JSON (mis. halaman HTML dari proxy): tidak ada detail.
+    // body bukan JSON (mis. HTML dari proxy), tanpa detail
   }
   return null;
 }

@@ -43,9 +43,6 @@ final _education = Education(
 final _saveButton = find.widgetWithText(OceanButton, 'Simpan');
 final List<http.Request> _requests = [];
 
-/// Membuka halaman detail lewat tombol (agar ada route di bawahnya untuk pop)
-/// dengan server palsu: PATCH membalas isi yang dikirim, DELETE membalas
-/// [deleteStatus].
 Future<void> _open(
   WidgetTester tester,
   Widget detail, {
@@ -211,7 +208,7 @@ void main() {
       await tester.tap(find.byKey(const Key('editButton')));
       await tester.pumpAndSettle();
 
-      // Tanggal mulai terisi dari teks periode "5 Nov 2026".
+      // tanggal mulai terisi dari periode "5 Nov 2026"
       expect(find.text('5 Nov 2026'), findsWidgets);
 
       await tester.enterText(

@@ -1,7 +1,4 @@
-/// Mengubah teks "Algoritma, Basis Data" menjadi daftar mata kuliah.
-///
-/// Dipisah koma, spasi tepi dipangkas, isian kosong dibuang, dan duplikat
-/// (tanpa membedakan huruf besar/kecil) hanya diambil sekali.
+// pisah koma, buang kosong dan duplikat (huruf besar/kecil dianggap sama)
 List<String> parseCourses(String? raw) {
   if (raw == null) {
     return const [];
@@ -20,7 +17,6 @@ List<String> parseCourses(String? raw) {
   return result;
 }
 
-/// Validator untuk isian mata kuliah (opsional): batas jumlah dan panjang.
 String? validateCourses(String? raw, {int maxItems = 20, int maxLength = 50}) {
   final courses = parseCourses(raw);
   if (courses.length > maxItems) {

@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/widgets/labeled_field.dart';
 
-/// Membuka `showDatePicker` dengan rentang 1990 sampai 10 tahun ke depan.
-/// Mengembalikan `null` jika dibatalkan. [initial] kosong berarti hari ini.
+// date picker 1990 sampai 10 tahun ke depan, null kalau dibatalkan
 Future<DateTime?> pickDate(
   BuildContext context, {
   DateTime? initial,
@@ -19,9 +18,6 @@ Future<DateTime?> pickDate(
   );
 }
 
-/// Field tanggal read-only dengan label di atasnya: menekannya memanggil
-/// [onTap] (biasanya membuka date picker), dan [onClear] (jika ada)
-/// menampilkan tombol hapus.
 class DateFormField extends StatelessWidget {
   const DateFormField({
     super.key,
@@ -41,7 +37,6 @@ class DateFormField extends StatelessWidget {
   final String? Function(String?) validator;
   final bool isRequired;
 
-  /// `true` menaruh ikon kalender di kanan (gaya mockup Pendidikan).
   final bool trailingIcon;
   final VoidCallback? onClear;
   final String clearTooltip;

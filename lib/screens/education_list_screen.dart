@@ -15,7 +15,6 @@ import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_list_parts.dart';
 import 'package:provider/provider.dart';
 
-/// Filter status pada daftar pendidikan.
 enum _StatusFilter {
   all('Semua'),
   active('Aktif'),
@@ -26,13 +25,7 @@ enum _StatusFilter {
   final String label;
 }
 
-/// Halaman "Pendidikan" sesuai mockup: kolom pencarian, tombol filter status,
-/// kartu riwayat pendidikan (logo, jenjang, periode, status), dan tombol
-/// "Tambah" ungu di atas latar penyu.
-///
-/// Data diambil dari backend Django lewat [ApiClient.getEducations] saat
-/// halaman dibuka (tarik ke bawah untuk memuat ulang), disimpan di
-/// [PortfolioStore.educations], dan daftar ikut berubah setelah form disimpan.
+// data dari Django lewat getEducations, disimpan di PortfolioStore
 class EducationListScreen extends StatefulWidget {
   const EducationListScreen({super.key});
 
@@ -53,7 +46,6 @@ class _EducationListScreenState extends State<EducationListScreen> {
     _load();
   }
 
-  /// Mengambil pendidikan dari Django lalu menggabungkannya ke store.
   Future<void> _load() async {
     final api = context.read<ApiClient>();
     try {
@@ -111,7 +103,7 @@ class _EducationListScreenState extends State<EducationListScreen> {
   }
 
   Future<void> _openForm() async {
-    // Hanya superuser yang boleh menambah (tamu diarahkan ke Login).
+    // cuma superuser yang boleh tambah
     if (!await ensureSuperuser(context) || !mounted) return;
     await Navigator.push(
       context,
@@ -246,7 +238,6 @@ class _EducationListScreenState extends State<EducationListScreen> {
   }
 }
 
-/// Ikon bulat di kanan AppBar (sesuai mockup).
 class _HeaderBadge extends StatelessWidget {
   const _HeaderBadge();
 
@@ -347,7 +338,6 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-/// Tombol "+ Tambah" berbentuk kapsul ungu (pengganti FAB bawaan).
 class _AddPill extends StatelessWidget {
   const _AddPill({required this.onPressed});
 

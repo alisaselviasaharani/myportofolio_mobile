@@ -14,14 +14,7 @@ import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/portfolio_list_parts.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman "Pengalaman" dengan tampilan yang sama seperti Pendidikan: kolom
-/// pencarian, tombol filter tipe, kartu experience, dan tombol "Tambah".
-///
-/// Datanya diambil dari backend Django lewat [ApiClient.getExperiences].
-/// Future dibuat di `initState()` (bukan di `build()`) agar permintaan HTTP
-/// tidak dikirim ulang setiap widget dibangun ulang. Tarik ke bawah atau
-/// tekan "Retry" untuk memuat ulang; daftar juga dimuat ulang otomatis
-/// setelah kembali dari form Tambah.
+// Future dibuat di initState biar HTTP tidak dikirim ulang tiap build
 class ExperienceListScreen extends StatefulWidget {
   const ExperienceListScreen({super.key});
 
@@ -30,7 +23,6 @@ class ExperienceListScreen extends StatefulWidget {
 }
 
 class _ExperienceListScreenState extends State<ExperienceListScreen> {
-  /// Nilai filter untuk "semua tipe".
   static const String _allTypes = '';
 
   final _searchController = TextEditingController();
@@ -50,7 +42,6 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
     super.dispose();
   }
 
-  /// Mengambil experience dari Django dan menyamakan jumlah di beranda.
   Future<List<Experience>> _fetch() async {
     final experiences = await context.read<ApiClient>().getExperiences();
     PortfolioStore.instance.experienceCount.value = experiences.length;
@@ -59,20 +50,17 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
 
   Future<void> _reload() async {
     final future = _fetch();
-    // Pakai blok `{}` (bukan `=>`): `=>` mengembalikan Future hasil assignment,
-    // dan setState melempar error jika callback-nya mengembalikan Future.
+    // pakai blok {} bukan =>, karena setState error kalau return Future
     setState(() {
       _experiencesFuture = future;
     });
     try {
       await future;
     } catch (_) {
-      // Error ditampilkan oleh FutureBuilder.
     }
   }
 
   Future<void> _openForm() async {
-    // Hanya superuser yang boleh menambah (tamu diarahkan ke Login).
     if (!await ensureSuperuser(context) || !mounted) return;
     await Navigator.push(
       context,
@@ -85,8 +73,6 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
     }
   }
 
-  /// Membuka detail; setelah kembali, daftar dimuat ulang agar hasil edit
-  /// atau hapus langsung terlihat.
   Future<void> _openDetail(Experience experience) async {
     await Navigator.push(
       context,
@@ -112,7 +98,6 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
     }).toList();
   }
 
-  /// Tipe yang ada pada data, diurutkan, untuk menu filter.
   List<String> _typesIn(List<Experience> all) {
     final types = {
       for (final e in all)

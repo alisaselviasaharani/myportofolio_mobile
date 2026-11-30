@@ -4,9 +4,6 @@ import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/utils/snackbar.dart';
 import 'package:provider/provider.dart';
 
-/// Ensures the user is authenticated, pushing [LoginScreen] when needed.
-///
-/// Mengembalikan `true` jika pengguna sudah/berhasil login.
 Future<bool> ensureLoggedIn(BuildContext context) async {
   if (context.read<AuthState>().isLoggedIn) {
     return true;
@@ -18,14 +15,10 @@ Future<bool> ensureLoggedIn(BuildContext context) async {
   return loggedIn ?? false;
 }
 
-/// Pesan saat akun biasa mencoba menambah, mengedit, atau menghapus data.
 const String superuserOnlyMessage =
     'Hanya superuser yang dapat menambah, mengedit, atau menghapus data.';
 
-/// Seperti [ensureLoggedIn], tetapi akunnya juga harus superuser.
-///
-/// Dipakai oleh semua aksi tulis (tambah, edit, hapus). Jika login berhasil
-/// namun akunnya bukan superuser, tampil SnackBar dan hasilnya `false`.
+// sama seperti ensureLoggedIn tapi harus superuser
 Future<bool> ensureSuperuser(BuildContext context) async {
   final loggedIn = await ensureLoggedIn(context);
   if (!loggedIn || !context.mounted) return false;

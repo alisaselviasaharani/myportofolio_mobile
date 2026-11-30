@@ -2,10 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/theme/ocean_theme.dart';
 import 'package:myportofolio_mobile/widgets/illustrations.dart';
 
-/// Kepala form: ilustrasi besar, judul, dan subjudul di tengah.
-///
-/// Dipakai dengan `extendBodyBehindAppBar`, jadi padding atasnya sudah
-/// memperhitungkan tinggi header.
+// dipakai bareng extendBodyBehindAppBar, padding atas sudah dihitung
 class FormHeader extends StatelessWidget {
   const FormHeader({
     super.key,

@@ -1,4 +1,3 @@
-/// Model untuk satu notifikasi di dalam aplikasi.
 class AppNotification {
   const AppNotification({
     required this.id,
@@ -14,7 +13,6 @@ class AppNotification {
   final DateTime createdAt;
   final bool read;
 
-  /// Membuat salinan notifikasi dengan perubahan tertentu.
   AppNotification copyWith({bool? read}) {
     return AppNotification(
       id: id,

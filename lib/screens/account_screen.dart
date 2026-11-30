@@ -13,14 +13,7 @@ import 'package:myportofolio_mobile/widgets/ocean_bottom_bar.dart';
 import 'package:myportofolio_mobile/widgets/ocean_button.dart';
 import 'package:provider/provider.dart';
 
-/// Halaman Akun & Profil.
-///
-/// Fitur:
-/// - Menampilkan data akun dari Django REST Framework.
-/// - Menampilkan kondisi belum login.
-/// - Mengubah nama lengkap melalui PATCH.
-/// - Menangani HTTP 404, 401, dan kesalahan koneksi.
-/// - Logout.
+// halaman akun & profil dari Django REST Framework
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
 
@@ -37,7 +30,7 @@ class _AccountScreenState extends State<AccountScreen> {
   void initState() {
     super.initState();
 
-    // Memuat profil setelah frame pertama selesai.
+    // muat profil setelah frame pertama
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
@@ -47,7 +40,6 @@ class _AccountScreenState extends State<AccountScreen> {
     });
   }
 
-  /// Mengubah error API menjadi pesan yang mudah dipahami.
   String _messageFor(Object error) {
     if (error is ApiException) {
       if (error.statusCode == 404) {
@@ -64,7 +56,6 @@ class _AccountScreenState extends State<AccountScreen> {
     return 'Tidak dapat terhubung ke server. Pastikan backend Django berjalan.';
   }
 
-  /// Mengambil data profil dari backend.
   Future<void> _load() async {
     if (!mounted) return;
 
@@ -103,7 +94,6 @@ class _AccountScreenState extends State<AccountScreen> {
     }
   }
 
-  /// Membuka proses login.
   Future<void> _login() async {
     final ok = await ensureLoggedIn(context);
 
@@ -115,7 +105,6 @@ class _AccountScreenState extends State<AccountScreen> {
     }
   }
 
-  /// Mengubah nama lengkap pengguna.
   Future<void> _editName() async {
     final current = _profile?.fullName ?? '';
 
@@ -182,14 +171,12 @@ class _AccountScreenState extends State<AccountScreen> {
     );
   }
 
-  /// Mengambil huruf pertama nama untuk avatar.
   static String _initial(UserProfile? profile) {
     final name = profile?.displayName ?? '';
 
     return name.isEmpty ? '?' : name.substring(0, 1).toUpperCase();
   }
 
-  /// Tampilan ketika pengguna belum login.
   Widget _buildLoggedOut() {
     return _Card(
       child: Column(
@@ -221,7 +208,6 @@ class _AccountScreenState extends State<AccountScreen> {
     );
   }
 
-  /// Tampilan akun ketika pengguna sudah login.
   Widget _buildAccount() {
     final profile = _profile;
 
@@ -312,12 +298,8 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 }
 
-/// Dialog ubah nama.
-///
-/// Controller dimiliki dialog ini sendiri dan dibuang di `dispose()`, yaitu
-/// setelah animasi tutup dialog selesai. Membuangnya dari luar tepat setelah
-/// `showDialog` kembali membuat TextField yang masih tampil (saat animasi
-/// tutup) memakai controller yang sudah dibuang.
+// controller dibuang di dispose() dialog sendiri, bukan dari luar
+// (animasi tutup dialog masih jalan setelah showDialog kembali)
 class _EditNameDialog extends StatefulWidget {
   const _EditNameDialog({required this.initialName});
 
@@ -365,7 +347,6 @@ class _EditNameDialogState extends State<_EditNameDialog> {
   }
 }
 
-/// Kartu dengan desain Ocean Theme.
 class _Card extends StatelessWidget {
   const _Card({required this.child});
 
@@ -393,7 +374,6 @@ class _Card extends StatelessWidget {
   }
 }
 
-/// Baris informasi akun.
 class _InfoRow extends StatelessWidget {
   const _InfoRow({
     required this.icon,

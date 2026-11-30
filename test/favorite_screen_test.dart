@@ -23,8 +23,7 @@ Future<void> _pump(WidgetTester tester, Widget home) async {
   tester.view.physicalSize = const Size(800, 2000);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  // Layar detail membaca AuthState (tombol edit/hapus hanya untuk superuser),
-  // jadi provider-nya harus ada seperti di aplikasi (lihat main.dart).
+  // layar detail baca AuthState, jadi provider harus ada (lihat main.dart)
   final api = ApiClient(baseUrl: 'http://test');
   await tester.pumpWidget(
     MultiProvider(

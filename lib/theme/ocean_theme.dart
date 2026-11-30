@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Palet warna bertema laut yang dipakai di seluruh aplikasi.
 class OceanColors {
   const OceanColors._();
 
@@ -19,42 +18,33 @@ class OceanColors {
   static const Color pastelPink = Color(0xFFF8D6F5);
   static const Color pastelMint = Color(0xFFD3F5E6);
 
-  // Warna tambahan sesuai desain terbaru.
-  /// Biru tua untuk teks judul dan ikon.
   static const Color navy = Color(0xFF14245E);
 
-  /// Gradasi header (atas ke bawah).
   static const Color headerTop = Color(0xFF0382B0);
   static const Color headerBottom = Color(0xFF1AA7D6);
 
-  /// Gradasi tombol/pil utama (kiri ke kanan).
   static const Color buttonStart = Color(0xFF0B8DB8);
   static const Color buttonEnd = Color(0xFF1AB4D8);
 
-  /// Latar kartu aksi pada beranda.
   static const Color cardLavender = Color(0xFFDCDAFC);
   static const Color cardYellow = Color(0xFFFAEEBB);
   static const Color cardPurple = Color(0xFFDDDEFD);
   static const Color cardPink = Color(0xFFF0E4FE);
 
-  /// Ungu untuk tombol Simpan/Tambah dan menu aktif pada bottom bar.
   static const Color purpleStart = Color(0xFF8D72E3);
   static const Color purpleEnd = Color(0xFF6D55D2);
   static const Color purpleSelected = Color(0xFF7B52D6);
 
-  /// Label status (Aktif/Lulus) dan teks status hijau.
   static const Color chipGreenBg = Color(0xFFC8F0D8);
   static const Color chipGreenText = Color(0xFF1B7F4A);
   static const Color statusGreen = Color(0xFF1B8A3F);
 
-  /// Latar chip mata kuliah.
   static const Color courseChip = Color(0xFFDCE0FB);
 }
 
-/// Tema aplikasi: skema warna dari [OceanColors], `primary` = [OceanColors.deep].
 ThemeData buildOceanTheme() {
   return ThemeData(
-    // Font bulat Nunito sesuai desain (file ada di assets/fonts/).
+    // font Nunito ada di assets/fonts/
     fontFamily: 'Nunito',
     colorScheme: ColorScheme.fromSeed(
       seedColor: OceanColors.deep,
@@ -66,11 +56,9 @@ ThemeData buildOceanTheme() {
   );
 }
 
-/// Memotong bagian bawah header menjadi gelombang air.
 class WaveClipper extends CustomClipper<Path> {
   const WaveClipper({this.depth = 16});
 
-  /// Tinggi area gelombang di bagian bawah.
   final double depth;
 
   @override
@@ -90,18 +78,12 @@ class WaveClipper extends CustomClipper<Path> {
       oldClipper.depth != depth;
 }
 
-/// Tinggi area toolbar dan gelombang header.
 const double _toolbarHeight = 60;
 const double _waveHeight = 18;
 
-/// Tinggi header (tanpa status bar) agar halaman bisa memberi jarak di atas isi.
 const double oceanAppBarHeight = _toolbarHeight + _waveHeight;
 
-/// AppBar seragam untuk semua halaman.
-///
-/// Latarnya gradasi biru laut dengan tepi bawah bergelombang. Tombol kiri
-/// otomatis berupa hamburger (jika `Scaffold` punya drawer) atau panah kembali
-/// (jika halaman bisa di-pop). Set [centerTitle] untuk memusatkan judul.
+// AppBar seragam, tombol kiri otomatis hamburger atau back
 PreferredSizeWidget oceanAppBar({
   required String title,
   List<Widget>? actions,
@@ -110,7 +92,6 @@ PreferredSizeWidget oceanAppBar({
   return OceanAppBar(title: title, actions: actions, centerTitle: centerTitle);
 }
 
-/// Implementasi header laut (digambar sendiri agar gradasinya pasti tampil).
 class OceanAppBar extends StatelessWidget implements PreferredSizeWidget {
   const OceanAppBar({
     super.key,
@@ -205,10 +186,8 @@ class OceanAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// Dekorasi input seragam: terisi putih, sudut membulat, dan border merah
-/// saat error. Label ditampilkan di atas field lewat `LabeledField`, jadi
-/// di sini hanya ada [hint]. Penghitung karakter disembunyikan kecuali
-/// [showCounter] `true` (batas panjang tetap berlaku lewat `maxLength`).
+// dekorasi input seragam, label ditaruh di atas lewat LabeledField
+// counter disembunyikan kecuali showCounter true
 InputDecoration oceanInputDecoration({
   String? hint,
   Widget? prefixIcon,
